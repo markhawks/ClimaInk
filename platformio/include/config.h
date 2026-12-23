@@ -21,6 +21,12 @@
 #include <cstdint>
 #include <Arduino.h>
 
+// BOARD PROFILE
+// BOARD_CLIMAINK_S3 is defined by the freenove_esp32s3_n16r8 environment in
+// platformio.ini. It selects the ClimaInk indoor station defaults (pins, driver
+// board, locale, units, no battery). All other environments keep the upstream
+// defaults.
+
 // E-PAPER PANEL
 // This project supports the following E-Paper panels:
 //   DISP_BW_V2 - 7.5in e-Paper (v2)           800x480px  Black/White
@@ -41,8 +47,13 @@
 // The Waveshare rev2.2 is no longer in production.
 // Users of the Waveshare rev2.3 have reported experiencing low contrast issues.
 // Uncomment the macro that identifies your driver board hardware.
-#define DRIVER_DESPI_C02
-// #define DRIVER_WAVESHARE
+#ifdef BOARD_CLIMAINK_S3
+  // Provisional: the exact HAT revision must be verified on delivery.
+  #define DRIVER_WAVESHARE
+#else
+  #define DRIVER_DESPI_C02
+  // #define DRIVER_WAVESHARE
+#endif
 
 // INDOOR ENVIRONMENT SENSOR
 // Uncomment the macro that identifies your sensor.
@@ -79,7 +90,11 @@
 //   Dutch (Belgium)                 nl_BE
 //   Portuguese (Brazil)             pt_BR
 //   Spanish (Spain)                 es_ES
-#define LOCALE en_US
+#ifdef BOARD_CLIMAINK_S3
+  #define LOCALE it_IT
+#else
+  #define LOCALE en_US
+#endif
 
 // UNITS
 // Define exactly one macro for each measurement type below.
@@ -89,7 +104,11 @@
 //   Imperial : Fahrenheit
 // #define UNITS_TEMP_KELVIN
 // #define UNITS_TEMP_CELSIUS
-#define UNITS_TEMP_FAHRENHEIT
+#ifdef BOARD_CLIMAINK_S3
+  #define UNITS_TEMP_CELSIUS
+#else
+  #define UNITS_TEMP_FAHRENHEIT
+#endif
 
 // UNITS - WIND SPEED
 //   Metric   : Kilometers per Hour
@@ -97,7 +116,11 @@
 // #define UNITS_SPEED_METERSPERSECOND
 // #define UNITS_SPEED_FEETPERSECOND
 // #define UNITS_SPEED_KILOMETERSPERHOUR
-#define UNITS_SPEED_MILESPERHOUR
+#ifdef BOARD_CLIMAINK_S3
+  #define UNITS_SPEED_KILOMETERSPERHOUR
+#else
+  #define UNITS_SPEED_MILESPERHOUR
+#endif
 // #define UNITS_SPEED_KNOTS
 // #define UNITS_SPEED_BEAUFORT
 
@@ -107,7 +130,11 @@
 // #define UNITS_PRES_HECTOPASCALS
 // #define UNITS_PRES_PASCALS
 // #define UNITS_PRES_MILLIMETERSOFMERCURY
-#define UNITS_PRES_INCHESOFMERCURY
+#ifdef BOARD_CLIMAINK_S3
+  #define UNITS_PRES_HECTOPASCALS
+#else
+  #define UNITS_PRES_INCHESOFMERCURY
+#endif
 // #define UNITS_PRES_MILLIBARS
 // #define UNITS_PRES_ATMOSPHERES
 // #define UNITS_PRES_GRAMSPERSQUARECENTIMETER
@@ -117,7 +144,11 @@
 //   Metric   : Kilometers
 //   Imperial : Miles
 // #define UNITS_DIST_KILOMETERS
-#define UNITS_DIST_MILES
+#ifdef BOARD_CLIMAINK_S3
+  #define UNITS_DIST_KILOMETERS
+#else
+  #define UNITS_DIST_MILES
+#endif
 
 // UNITS - PRECIPITATION (HOURLY)
 // Measure of precipitation.
@@ -137,7 +168,11 @@
 // #define UNITS_DAILY_PRECIP_POP
 // #define UNITS_DAILY_PRECIP_MILLIMETERS
 // #define UNITS_DAILY_PRECIP_CENTIMETERS
-#define UNITS_DAILY_PRECIP_INCHES
+#ifdef BOARD_CLIMAINK_S3
+  #define UNITS_DAILY_PRECIP_MILLIMETERS
+#else
+  #define UNITS_DAILY_PRECIP_INCHES
+#endif
 
 // Hypertext Transfer Protocol (HTTP)
 // HTTP
@@ -307,7 +342,13 @@
 //   You may choose to power your weather display with or without a battery.
 //   Low power behavior can be controlled in config.cpp.
 //   If you wish to disable battery monitoring set this macro to 0.
-#define BATTERY_MONITORING 1
+#ifdef BOARD_CLIMAINK_S3
+  // USB powered, no battery divider. Reading a floating ADC pin could be
+  // mistaken for a critically low battery and hibernate the board forever.
+  #define BATTERY_MONITORING 0
+#else
+  #define BATTERY_MONITORING 1
+#endif
 
 // NON-VOLATILE STORAGE (NVS) NAMESPACE
 #define NVS_NAMESPACE "weather_epd"

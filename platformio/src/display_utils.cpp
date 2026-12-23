@@ -1526,8 +1526,15 @@ void disableBuiltinLED()
 {
   pinMode(LED_BUILTIN, OUTPUT);
   digitalWrite(LED_BUILTIN, LOW);
+#ifndef RGB_BUILTIN
   gpio_hold_en(static_cast<gpio_num_t>(LED_BUILTIN));
   gpio_deep_sleep_hold_en();
+#else
+  // On boards with an addressable RGB LED, LED_BUILTIN is a virtual pin number
+  // that only the Arduino API understands. Passing it to gpio_hold_en() reads
+  // out of bounds and may freeze the flash/PSRAM pins. No hold is needed: the
+  // LED keeps the "off" color it received from digitalWrite().
+#endif
   return;
 } // end disableBuiltinLED
 

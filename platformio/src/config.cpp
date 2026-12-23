@@ -18,6 +18,34 @@
 #include <Arduino.h>
 #include "config.h"
 
+// CREDENTIALS
+// Private values live in include/secrets.h, which is ignored by Git. To create
+// it, copy include/secrets.h.example. Any value that is not defined there falls
+// back to the public placeholder below, so the project always compiles.
+#if __has_include("secrets.h")
+  #include "secrets.h"
+#elif defined(BOARD_CLIMAINK_S3)
+  #warning "include/secrets.h not found, building with placeholder credentials"
+#endif
+#ifndef SECRET_WIFI_SSID
+  #define SECRET_WIFI_SSID     "ssid"
+#endif
+#ifndef SECRET_WIFI_PASSWORD
+  #define SECRET_WIFI_PASSWORD "password"
+#endif
+#ifndef SECRET_OWM_APIKEY
+  #define SECRET_OWM_APIKEY    "abcdefghijklmnopqrstuvwxyz012345"
+#endif
+#ifndef SECRET_LAT
+  #define SECRET_LAT           "40.7128"
+#endif
+#ifndef SECRET_LON
+  #define SECRET_LON           "-74.0060"
+#endif
+#ifndef SECRET_CITY
+  #define SECRET_CITY          "New York"
+#endif
+
 // PINS
 // The configuration below is intended for use with the project's official 
 // wiring diagrams using the FireBeetle 2 ESP32-E microcontroller board.
@@ -26,6 +54,29 @@
 //       board's pinout to ensure you avoid using a pin with this shared 
 //       functionality.
 //
+#ifdef BOARD_CLIMAINK_S3
+// Freenove ESP32-S3-WROOM-1 N16R8. PROVISIONAL until validated on hardware, see
+// docs/HARDWARE.md. These pins are shared with the camera connector, which must
+// stay unused.
+//
+// Never use: 26-37 (flash and octal PSRAM), 19-20 (USB).
+// Avoid: 0, 3, 45, 46 (strapping), 43-44 (UART0), 48 (RGB LED).
+const uint8_t PIN_BAT_ADC  = 1;  // Reserved (ADC1), battery monitoring disabled
+// Pins for E-Paper Driver Board (SCK, MOSI, CS are the native FSPI pins)
+const uint8_t PIN_EPD_BUSY = 18;
+const uint8_t PIN_EPD_CS   = 10;
+const uint8_t PIN_EPD_RST  = 9;
+const uint8_t PIN_EPD_DC   = 14;
+const uint8_t PIN_EPD_SCK  = 12;
+const uint8_t PIN_EPD_MISO = 13; // Reserved, not connected
+const uint8_t PIN_EPD_MOSI = 11;
+const uint8_t PIN_EPD_PWR  = 17; // Not connected, HAT PWR is tied to 3.3V
+// I2C Pins used for BME280
+const uint8_t PIN_BME_SDA = 5;
+const uint8_t PIN_BME_SCL = 6;
+const uint8_t PIN_BME_PWR = 7;    // Not connected, sensor is tied to 3.3V
+const uint8_t BME_ADDRESS = 0x76; // 0x76 if SDO -> GND; 0x77 if SDO -> VCC
+#else
 // ADC pin used to measure battery voltage
 const uint8_t PIN_BAT_ADC  = A2; // A0 for micro-usb firebeetle
 // Pins for E-Paper Driver Board
@@ -42,10 +93,11 @@ const uint8_t PIN_BME_SDA = 17;
 const uint8_t PIN_BME_SCL = 16;
 const uint8_t PIN_BME_PWR =  4;   // Irrelevant if directly connected to 3.3V
 const uint8_t BME_ADDRESS = 0x76; // 0x76 if SDO -> GND; 0x77 if SDO -> VCC
+#endif
 
 // WIFI
-const char *WIFI_SSID     = "ssid";
-const char *WIFI_PASSWORD = "password";
+const char *WIFI_SSID     = SECRET_WIFI_SSID;
+const char *WIFI_PASSWORD = SECRET_WIFI_PASSWORD;
 const unsigned long WIFI_TIMEOUT = 10000; // ms, WiFi connection timeout.
 
 // HTTP
@@ -58,7 +110,7 @@ const unsigned HTTP_CLIENT_TCP_TIMEOUT = 10000; // ms
 
 // OPENWEATHERMAP API
 // OpenWeatherMap API key, https://openweathermap.org/
-const String OWM_APIKEY   = "abcdefghijklmnopqrstuvwxyz012345";
+const String OWM_APIKEY   = SECRET_OWM_APIKEY;
 const String OWM_ENDPOINT = "api.openweathermap.org";
 // OpenWeatherMap One Call 2.5 API is deprecated for all new free users
 // (accounts created after Summer 2022).
@@ -79,15 +131,19 @@ const String OWM_ONECALL_VERSION = "3.0";
 // LOCATION
 // Set your latitude and longitude.
 // (used to get weather data as part of API requests to OpenWeatherMap)
-const String LAT = "40.7128";
-const String LON = "-74.0060";
+const String LAT = SECRET_LAT;
+const String LON = SECRET_LON;
 // City name that will be shown in the top-right corner of the display.
-const String CITY_STRING = "New York";
+const String CITY_STRING = SECRET_CITY;
 
 // TIME
 // For list of time zones see
 // https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv
+#ifdef BOARD_CLIMAINK_S3
+const char *TIMEZONE = "CET-1CEST,M3.5.0,M10.5.0/3"; // Europe/Rome
+#else
 const char *TIMEZONE = "EST5EDT,M3.2.0,M11.1.0";
+#endif
 // Time format used when displaying sunrise/set times. (Max 11 characters)
 // For more information about formatting see
 // https://man7.org/linux/man-pages/man3/strftime.3.html
@@ -101,7 +157,11 @@ const char *HOUR_FORMAT = "%H";      // 24-hour ex: 01   23
 // Date format used when displaying date in top-right corner.
 // For more information about formatting see
 // https://man7.org/linux/man-pages/man3/strftime.3.html
+#ifdef BOARD_CLIMAINK_S3
+const char *DATE_FORMAT = "%a %e %B";  // ex: sab 1 gennaio
+#else
 const char *DATE_FORMAT = "%a, %B %e"; // ex: Sat, January 1
+#endif
 // Date/Time format used when displaying the last refresh time along the bottom
 // of the screen.
 // For more information about formatting see
