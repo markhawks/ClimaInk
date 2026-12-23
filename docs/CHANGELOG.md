@@ -13,7 +13,9 @@ Based on upstream `lmarzen/esp32-weather-epd` at commit `c78ad15e`.
 - Private configuration in `include/secrets.h`, ignored by Git, with the template
   `include/secrets.h.example`.
 - Roadmap and technical documentation.
-- CI also compiles the new environment.
+- CI compiles all three firmware environments and the diagnostics.
+- ClimaInk Hardware Diagnostics, an independent project in `diagnostics/`.
+- Roadmap: Wi-Fi configuration through a web portal in M2.
 
 ### Fixed
 
@@ -39,7 +41,10 @@ changes.
 
 ### Known issues
 
-- No hardware test has been performed yet.
+- Only the bare board has been tested, with the diagnostics (see
+  [HARDWARE.md](HARDWARE.md)). The ClimaInk firmware has not run on it yet.
+- The RGB LED test is waiting for visual confirmation.
+- ESP32-S3 supports 2.4 GHz Wi-Fi only. This is a hardware limit.
 - The GPIO map, HAT revision and panel version are provisional.
 - Partial refresh and a clock updated every minute must be evaluated on hardware,
   see [ARCHITECTURE.md](ARCHITECTURE.md).

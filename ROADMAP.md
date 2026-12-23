@@ -20,8 +20,13 @@ Software:
 
 Hardware (procedures in [docs/HARDWARE.md](docs/HARDWARE.md)):
 
-- [ ] Serial communication, flash and PSRAM size
-- [ ] Wi-Fi and NTP
+- [x] ClimaInk Hardware Diagnostics tool written and compiled
+      ([diagnostics/](diagnostics/README.md))
+- [x] Board identification with esptool: serial, 16 MB flash, 8 MB PSRAM
+- [x] PSRAM initialization, allocation and memory test
+- [x] Wi-Fi (2.4 GHz only) and NTP
+- [x] 10-minute stability test on the bare board
+- [ ] RGB LED, visual confirmation
 - [ ] BME280
 - [ ] E-paper display, full refresh
 - [ ] Complete update cycle with deep sleep
@@ -36,6 +41,9 @@ OpenWeatherMap as the weather provider.
 - [ ] Clock and local sensor acquisition
 - [ ] Outdoor ESP32 communication (ESP-NOW proposed)
 - [ ] Offline operation with cached data
+- [ ] Wi-Fi configuration through a web portal: when no network is configured or
+      reachable, the station opens its own access point with a setup page.
+      Credentials are stored in NVS, `secrets.h` remains as a development default
 - [ ] Evaluate Open-Meteo as an alternative to OpenWeatherMap
 
 ## M3 - Interactive interface
@@ -58,7 +66,9 @@ OpenWeatherMap as the weather provider.
 
 ## M6 - Administration
 
-- [ ] Local web interface
+Extends the M2 Wi-Fi portal to the complete web administration.
+
+- [ ] Local web interface: location, sensor calibration, display, alerts, API
 - [ ] Persistent configuration
 - [ ] OTA updates (the partition table already has two app slots)
 

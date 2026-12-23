@@ -1,8 +1,8 @@
 # Hardware
 
-> **Status: provisional.** Nothing in this document has been tested on the real
-> hardware yet. Check the wiring against the delivered components before
-> connecting power.
+> **Status: partially verified.** The board, its memory and Wi-Fi have been tested.
+> The GPIO map, the display and the BME280 are still untested. Check the wiring
+> against the delivered components before connecting power.
 
 ## Indoor station
 
@@ -14,6 +14,61 @@
 | BME280 | I2C, 3.3 V supply |
 
 The camera connector must stay unused: several pins below are shared with it.
+
+## Verified board data
+
+Test 1, performed by the project owner on 2026-12-23 with esptool 4.11.0. The
+board firmware was not overwritten.
+
+| Item | Result |
+|---|---|
+| Chip | ESP32-S3 (QFN56), revision v0.2 |
+| Embedded PSRAM | 8 MB (AP_3v3) |
+| Flash size | 16 MB |
+| Flash type (eFuse) | Quad SPI, 4 data lines |
+| Flash voltage | 3.3 V |
+| Crystal | 40 MHz |
+| Serial at 115200 baud | Working |
+| Automatic reset through RTS | Working |
+
+These values match the `freenove_esp32s3_n16r8` environment: 16 MB, quad flash.
+
+Results of ClimaInk Hardware Diagnostics on the bare board, 2026-12-23:
+
+| Item | Result |
+|---|---|
+| CPU | PASS: 2 cores, 240 MHz |
+| Flash and partitions | PASS: 16 MB, table ends at 0x1000000 |
+| PSRAM | PASS: 8,257,524 bytes written and read back with two patterns, 0 errors |
+| Heap | PASS: integrity ok |
+| RGB LED | Waiting for visual confirmation |
+| Wi-Fi scan and connection | PASS: 2.4 GHz network, connected in 3 to 5 s |
+| NTP | PASS: synchronized in about 3 s, correct local time |
+| I2C, BME280, display | SKIP: not connected, absence handled correctly |
+
+### Stability test
+
+10 minutes on the bare board, 2026-12-23, alternating heap monitoring and Wi-Fi
+connections with the diagnostics firmware:
+
+| Item | Result |
+|---|---|
+| Uptime, measured by the PC | 1 s at start, 619 s at end |
+| Restarts, exceptions, watchdog events | None, last reset reason still "power on" |
+| Free internal heap, first and last sample | 268,784 and 268,816 bytes |
+| Lowest free internal heap | 245,824 bytes |
+| Heap integrity | ok in 6 checks, 548 samples |
+| Wi-Fi | 7 connections out of 7, 3.0 to 4.7 s, RSSI -42 to -58 dBm |
+
+No memory leak was observed. Wi-Fi was reconnected at each cycle: a connection
+kept open for a long time has not been tested.
+
+## Wi-Fi
+
+**ESP32-S3 supports 2.4 GHz Wi-Fi networks only.** It cannot see or join a 5 GHz
+network, including the 5 GHz name of a dual-band router (often ending in
+"5G"). Use the 2.4 GHz name, or a single name shared by both bands. This applies to
+the indoor and the outdoor station.
 
 ## GPIO map (provisional)
 
@@ -98,17 +153,19 @@ The table ends exactly at 16 MB. The maximum firmware size is one app slot,
 Each step requires the previous one to pass. Every upload needs the project
 owner's authorization. Connect peripherals with the board unpowered.
 
-| # | Test | Connected | Pass criteria |
-|---|---|---|---|
-| 1 | Identification with `esptool flash_id` | Board only | ESP32-S3, 16 MB flash, 8 MB PSRAM |
-| 2 | Diagnostic: serial, memory, LED | Board only | Readable log, PSRAM about 8 MB, RGB LED off, no resets for 10 minutes |
-| 3 | Diagnostic: Wi-Fi and NTP | Board only | IP address, correct local time |
-| 4 | Diagnostic: I2C scan and BME280 | + BME280 | Address found, chip ID `0x60`, plausible values |
-| 5 | Diagnostic: display full refresh | + display | Correct pattern, no `Busy Timeout!` |
-| 6 | ClimaInk firmware, full cycle | All | Dashboard drawn, sleep, automatic wake-up |
-| 7 | Partial refresh evaluation | All | See [ARCHITECTURE.md](ARCHITECTURE.md) |
+| # | Test | Connected | Pass criteria | Status |
+|---|---|---|---|---|
+| 1 | Identification with `esptool flash_id` | Board only | ESP32-S3, 16 MB flash, 8 MB PSRAM | Passed |
+| 2 | Diagnostic: serial, memory, LED | Board only | Readable log, PSRAM about 8 MB with 0 wrong words, RGB LED sequence, no resets for 10 minutes | Passed, except the RGB LED: waiting for visual confirmation |
+| 3 | Diagnostic: Wi-Fi and NTP | Board only | IP address, correct local time | Passed |
+| 4 | Diagnostic: I2C scan and BME280 | + BME280 | Address found, chip ID `0x60`, plausible values | To do |
+| 5 | Diagnostic: display full refresh | + display | Correct pattern, no `Busy Timeout!` | To do |
+| 6 | ClimaInk firmware, full cycle | All | Dashboard drawn, sleep, automatic wake-up | To do |
+| 7 | Partial refresh evaluation | All | See [ARCHITECTURE.md](ARCHITECTURE.md) | To do |
 
-Tests 2 to 5 and 7 need a small diagnostic program that does not exist yet.
+Tests 2 to 5 and 7 use [ClimaInk Hardware Diagnostics](../diagnostics/README.md).
+In test 7 the tool performs only 5 partial updates. Longer series need a separate
+decision, after checking the panel specifications.
 
 ## References
 

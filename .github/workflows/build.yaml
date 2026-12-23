@@ -30,4 +30,7 @@ jobs:
         run: pip install --upgrade platformio
 
       - name: Build PlatformIO Project
-        run: pio run -d ${{ matrix.locations }} -e dfrobot_firebeetle2_esp32e -e freenove_esp32s3_n16r8
+        run: pio run -d ${{ matrix.locations }} -e dfrobot_firebeetle2_esp32e -e firebeetle32 -e freenove_esp32s3_n16r8
+
+      - name: Build Hardware Diagnostics
+        run: pio run -d diagnostics
