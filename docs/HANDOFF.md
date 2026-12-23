@@ -27,7 +27,9 @@ original firmware was saved before the upload, see [BACKUP.md](BACKUP.md).
 - RGB LED out-of-bounds fix, battery monitoring disabled on the new board.
 - Credentials in `secrets.h`, ignored by Git.
 - Hardware diagnostics tool in `diagnostics/`.
-- CI configured for all environments and the diagnostics, not run yet.
+- CI configured for all environments and the diagnostics. GitHub Actions was enabled
+  on the fork on 2026-12-23: check the results with `gh run list` or in the Actions
+  tab.
 - End-of-session backup, `scripts/end-session.sh`.
 
 ## Results
@@ -68,15 +70,16 @@ More in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Commits
 
-Local on `develop`, **not pushed**:
+On `develop`, pushed to `origin` on 2026-12-23. `main` is unchanged:
 
 | Commit | Content |
 |---|---|
 | `9a28151a` | ESP32-S3 support and documentation |
 | `16caccae` | Hardware diagnostics, CI, test results |
-| Next one | Session procedures, backup script, this file |
+| `b5dd2634` | Session procedures, backup script, this file |
+| Next one | Update of this file, first CI run |
 
-Use `git log origin/develop..develop` for the exact list.
+Use `git log origin/develop..develop` to list commits not pushed yet.
 
 ## Open issues
 
