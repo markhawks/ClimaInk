@@ -16,6 +16,9 @@ Based on upstream `lmarzen/esp32-weather-epd` at commit `c78ad15e`.
 - CI compiles all three firmware environments and the diagnostics.
 - ClimaInk Hardware Diagnostics, an independent project in `diagnostics/`.
 - Roadmap: Wi-Fi configuration through a web portal in M2.
+- End-of-session backup, `scripts/end-session.sh`, documented in
+  [BACKUP.md](BACKUP.md).
+- Session start and end procedures in `CLAUDE.md`, and [HANDOFF.md](HANDOFF.md).
 
 ### Fixed
 

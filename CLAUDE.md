@@ -44,7 +44,8 @@ should be written in English.
 - Original target: dfrobot_firebeetle2_esp32e.
 - Original build RAM usage: 32.4%.
 - Original build application flash usage: 46.4%.
-- No hardware compatibility tests completed yet.
+- Bare ESP32-S3 board tested, peripherals not tested yet.
+- See docs/HANDOFF.md for the up-to-date status.
 
 ## Hardware
 
@@ -193,6 +194,47 @@ implementation decisions.
 
 Avoid unnecessary complexity and overengineering.
 
+## Session procedures
+
+Both procedures are mandatory.
+
+### SESSION START
+
+At the beginning of every session:
+
+1. Read docs/HANDOFF.md.
+2. Check the Git state: branch, uncommitted changes,
+   commits not pushed.
+3. Present the next activities to the project owner.
+4. Wait for authorization before changing any code.
+
+### SESSION END
+
+When the project owner says
+"Chiudi la sessione di lavoro":
+
+1. Finish or safely stop the activities in progress.
+2. Update the documentation.
+3. Update docs/HANDOFF.md.
+4. Verify that the files to be saved contain no
+   credentials or hardware identifiers.
+5. Ask for authorization before any commit.
+6. Run scripts/end-session.sh, after the commit if one
+   was authorized. If the commit was not authorized, run
+   it anyway: it also saves uncommitted changes.
+7. Verify the backup: exit code 0, "RESULT: OK" in the
+   log, SHA256 checksums. Report any warning.
+8. Close the serial monitors and diagnostic processes
+   started by the agent. Never close processes started
+   by the project owner: report them instead.
+9. Present the final report: Git state, last commit,
+   backup paths and sizes, SHA256 result, serial
+   connections, next activities.
+10. Do not start new activities.
+
+Never push or upload firmware as part of these
+procedures.
+
 ## Development rules
 
 1. Inspect existing code before making changes.
@@ -221,6 +263,8 @@ Maintain the following documentation:
 - docs/HARDWARE.md
 - docs/DEVELOPMENT.md
 - docs/CHANGELOG.md
+- docs/HANDOFF.md
+- docs/BACKUP.md
 
 Record completed tasks, design decisions, build
 results and known issues.

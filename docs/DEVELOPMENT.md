@@ -64,6 +64,10 @@ pio device monitor -b 115200
 peripherals from a serial menu. It reads pins and credentials from `platformio/`.
 See [its README](../diagnostics/README.md).
 
+## End of session
+
+Run `scripts/end-session.sh` to save and verify a backup, see [BACKUP.md](BACKUP.md).
+
 ## Before a commit
 
 1. Compile all three environments and the diagnostics project.
