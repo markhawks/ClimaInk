@@ -99,7 +99,7 @@ the drawing surface as parameters, to be moved to the firmware later.
 | Sunrise, sunset, wind | Forecast service | |
 | Air quality | Air pollution service | EAQI by default, see below |
 | Frost warning | ClimaInk calculation, M5 | Full width, 21 pixels high. The simulator uses a preview: lowest forecast temperature of the next 24 hours, if 0 °C or less. Without warnings the area says so |
-| Official alerts | Forecast service | Next to the frost warning, in the language of the service. Only the first one, with the total number |
+| Official alerts | Dedicated service, optional | See [the states](#warning-area). Only the first one, with the total number |
 | Last update | Display | Time in the status bar, date at the top |
 
 If the outdoor station is offline, its values are `--` and the forecast temperature is in the
@@ -108,6 +108,31 @@ line below, with the label "Forecast": measured and estimated values are never c
 
 With an old forecast, the icon, the wind and the graph start from the current hour, not from
 the hour of the download.
+
+#### Warning area
+
+The frost warning of ClimaInk and the official alerts are **independent**: one never replaces or
+hides the other.
+
+| Frost, calculated by ClimaInk | Official alerts | Text |
+|---|---|---|
+| Expected | Present | Both, side by side |
+| Expected | None, or no service | Frost only |
+| Not expected | Present | Official alert only |
+| Not expected | None | "No weather warnings" |
+| Not expected | **No service** | "No frost expected", and "Official alerts not available" |
+| Forecast missing | Any | "Frost risk not available", with the alerts if present |
+
+"No weather warnings" is allowed only if a service of official alerts has really answered.
+**The simulator does not draw the last two rows yet**: today it has only the alerts of
+OpenWeatherMap.
+
+#### Source of the data
+
+The Dashboard shows the attribution required by the provider in short form, for example
+"Open-Meteo.com" in the status bar (*proposal*, position to be drawn and approved). The complete
+texts are in the web interface. After an error the previous data stays, with its age: the provider
+never changes by itself.
 
 #### Indoor comfort
 
@@ -388,6 +413,7 @@ Saved in NVS and changed from the web server.
 | Date format | Day, month, year (*proposal*) |
 | Units | Metric |
 | Air quality scale | EAQI |
+| Provider of forecast, air quality, history and alerts | Separate settings, see [ARCHITECTURE.md](ARCHITECTURE.md#decided-weather-providers) |
 | Show descriptive labels | No |
 | Time format | 24 hours |
 | City, province, region, country, coordinates | Not configured |

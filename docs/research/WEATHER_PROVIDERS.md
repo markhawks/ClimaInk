@@ -1,9 +1,8 @@
 # Weather providers: Open-Meteo and OpenWeatherMap
 
-Date: 2026-12-24. **Analysis and design only: nothing here is in the firmware.**
+Date: 2026-12-24. **Analysis approved, nothing here is in the firmware.**
 
-Goal of the project owner: Open-Meteo as the default for non-commercial users,
-OpenWeatherMap as an alternative selectable from the web server.
+The decisions taken after it are [at the end](#decisions).
 
 - **[C]** confirmed: read in a cited source, or measured on 2026-12-24.
 - **[H]** hypothesis: our deduction, still to be verified.
@@ -184,12 +183,14 @@ Measured on the PC with the ArduinoJson version of the firmware [C]:
 
 Technical points:
 
-1. **Chunked answers.** The length is not declared [C]. The firmware reads the raw stream, which would
-   contain the chunk sizes, and the parser would fail [H]. With HTTP/1.0 the answer is not
+1. **Chunked answers.** The length is not declared [C]. `HTTPClient::getStream()`, used by
+   the firmware, returns the raw stream with the chunk sizes [C]. The parser then reads the first
+   size, such as `144`, as a valid number and **reports success with no data** [C, on the PC]. With HTTP/1.0 the answer is not
    chunked [C]: `http.useHTTP10(true)` is the simplest solution.
 2. **Certificates.** Open-Meteo uses Let's Encrypt [C]. All three chains lead to ISRG Root X1, valid
-   until 2035 as a root, but with new intermediate authorities. Prefer the certificate
-   bundle of ESP-IDF, or two roots, X1 and X2. The OpenWeatherMap root in the firmware is still
+   until 2035 as a root, but with new intermediate authorities. The
+   library of the firmware supports TLS up to 1.2: all three servers accept it, and X1 alone is
+   enough today [C, from the PC]. Include X1 and X2, 2.7 KB. The OpenWeatherMap root in the firmware is still
    valid [C].
 3. **Three addresses:** `api`, `air-quality-api` and `archive-api`. Each new address needs a new
    TLS connection.
@@ -235,7 +236,7 @@ from 2021-12-24 to 2026-12-23 [C]:
 
 ## Official alerts
 
-Open-Meteo has none. Options:
+Open-Meteo has none. Options examined:
 
 | Option | For | Against |
 |---|---|---|
@@ -262,7 +263,8 @@ Principles:
 - One neutral model, with fixed sizes and no texts: Celsius, m/s, mm, Unix time.
 - A missing value is `NAN`, never 0.
 - After an error the last good data is still there, with its age.
-- The provider declares what it can do. Alerts are a separate interface.
+- Forecast, air quality, history and alerts are four interfaces, with separate settings. One class
+  can implement several of them.
 
 Draft, compiled on the PC only:
 
@@ -274,7 +276,7 @@ Draft, compiled on the PC only:
 namespace climaink
 {
 
-enum class Provider : uint8_t { OpenMeteo, OpenWeatherMap };
+enum class Provider : uint8_t { None, OpenMeteo, OpenWeatherMap }; // the number is saved
 
 // The meaning, not the code of a service. The renderer chooses the icon.
 enum class Condition : uint8_t
@@ -285,7 +287,7 @@ enum class Condition : uint8_t
 
 enum class FetchStatus : uint8_t
 {
-  Ok, NoNetwork, Timeout, Unauthorized, LimitReached, ServerError, Incomplete, Unsupported
+  Ok, NoNetwork, Timeout, Unauthorized, LimitReached, ServerError, BadRequest, Incomplete
 };
 
 // NAN or 0 seconds: the service did not provide the value. Never a zero instead.
@@ -312,7 +314,8 @@ struct Day
 struct Forecast
 {
   static constexpr int HOURS = 48, DAYS = 8;
-  int64_t received = 0;
+  int64_t received = 0; // the age of the data is calculated from here
+  Provider source = Provider::None;
   Conditions current, hours[HOURS];
   Day days[DAYS];
   uint8_t hourCount = 0, dayCount = 0;
@@ -320,7 +323,8 @@ struct Forecast
 
 struct AirData
 {
-  int64_t time = 0;
+  int64_t time = 0, received = 0;
+  Provider source = Provider::None;
   float pm2_5 = NAN, pm10 = NAN, no2 = NAN, o3 = NAN, so2 = NAN; // the index is ours
 };
 
@@ -334,29 +338,50 @@ struct DailyHistory // one year at a time, from the oldest day
 
 struct ProviderInfo
 {
-  const char *name, *attribution, *link; // always shown in the web interface
-  bool needsKey, commercialUse, history, officialAlerts;
+  Provider id;
+  const char *name, *attribution, *link; // the text required by the licence
+  bool needsKey, commercialUse;
   uint16_t minimumMinutes; // shortest update interval allowed
 };
 
-class WeatherProvider
+// Four services with separate settings. A class can implement more than one of them.
+// The result changes only with Ok: after an error the last good data is still there.
+class ForecastProvider
 {
 public:
-  virtual ~WeatherProvider() = default;
+  virtual ~ForecastProvider() = default;
   virtual const ProviderInfo &info() const = 0;
-  // The result changes only with Ok: after an error the last good data is still there.
   virtual FetchStatus fetchForecast(Forecast &result) = 0;
-  virtual FetchStatus fetchAir(AirData &result) = 0;
-  virtual FetchStatus fetchHistory(int year, DailyHistory &) { return FetchStatus::Unsupported; }
 };
 
-// Independent of the forecast service: see "Official alerts".
-struct Alert { int64_t start = 0, end = 0; uint8_t level = 0; char event[64] = ""; };
+class AirQualityProvider
+{
+public:
+  virtual ~AirQualityProvider() = default;
+  virtual const ProviderInfo &info() const = 0;
+  virtual FetchStatus fetchAir(AirData &result) = 0;
+};
+
+class HistoryProvider
+{
+public:
+  virtual ~HistoryProvider() = default;
+  virtual const ProviderInfo &info() const = 0;
+  virtual FetchStatus fetchYear(int year, DailyHistory &result) = 0;
+};
+
+struct Alert
+{
+  int64_t start = 0, end = 0;
+  uint8_t level = 0;
+  char event[64] = "";
+};
 
 class AlertProvider
 {
 public:
   virtual ~AlertProvider() = default;
+  virtual const ProviderInfo &info() const = 0;
   virtual FetchStatus fetchAlerts(Alert *alerts, int maximum, int &count) = 0;
 };
 
@@ -367,45 +392,32 @@ Notes:
 
 - `HTTPClient` and the parser stay inside each provider. Parsing is a separate function that receives
   a stream, so the simulator can test it with files, as today.
-- The factory is a function that returns one of two static objects: no dynamic memory.
+- For each service a function returns one of the static objects: no dynamic memory. No alert
+  provider means "not available", never "no alerts".
 - The provider sets the condition, and a single table chooses the icon and the translated text.
 - `minimumMinutes` protects from excessive requests, whatever the user selects.
 - The data must carry the provider that produced it. After a change of provider the old data is
   removed, not mixed.
 
-### Selection and settings
+### Selection, settings and migration
 
-| Setting, saved in NVS | Default |
-|---|---|
-| Provider | Open-Meteo, after the migration |
-| Declaration of non-commercial use | Asked during the configuration for Open-Meteo |
-| OpenWeatherMap key | Empty. Stored in NVS and never shown again in full by the web interface |
+Moved to [ARCHITECTURE.md](../ARCHITECTURE.md#decided-weather-providers) and to the
+[implementation plan](../WEATHER_PROVIDER_PLAN.md).
 
-**No automatic change of provider** in case of errors (*proposal*): values and terms are different, and
-the user must know the source. Show the old data with its age and the reason of the error.
+## Decisions
 
-### Migration
+Taken by the project owner on 2026-12-24, after this analysis:
 
-Each step separately authorized, checking that the Classic images do not change:
+1. Open-Meteo is the default after the migration and its tests. OpenWeatherMap stays supported.
+2. One neutral data model. Separate providers for forecast, air quality, history and alerts.
+3. ERA5 is the first historical data set, with its resolution and delay documented.
+4. No automatic change of provider. The previous data stays, with its age.
+5. Without a dedicated service the official alerts are not available. The ClimaInk frost warning
+   does not depend on them.
+6. Attributions as required by the licences. Terms to be checked before a public release.
 
-1. Finish the OpenWeatherMap test on the board, which remains the reference.
-2. Neutral model and conversion from the current OpenWeatherMap structures. No visible change.
-3. ClimaInk Dashboard from the neutral model, then Classic, with `NAN` accepted everywhere.
-4. Open-Meteo provider and tests with recorded public answers, then test on the board.
-5. Selection in the settings, then in the web server. Open-Meteo as the default only here.
-6. History with M4, MeteoAlarm if approved.
-
-Three existing files know the OpenWeatherMap structures well: `renderer.cpp`, `display_utils.cpp`
-and `main.cpp`. For Classic a conversion to the old structures is less invasive and keeps the
-upstream code easy to update (*proposal*).
-
-## Decisions needed
-
-1. Open-Meteo as the default at step 5, OpenWeatherMap until then.
-2. Text and position of the attribution, and a question to Open-Meteo about distributed devices.
-3. Alerts: option A now, C later.
-4. ERA5 as the only data set for the Climate Observatory.
-5. No automatic change of provider.
+Still open: position of the attribution on the display, the question to Open-Meteo about devices
+distributed to others, and the terms of MeteoAlarm.
 
 ## Sources
 

@@ -57,8 +57,7 @@ OpenWeatherMap as the weather provider.
       rendering separated
 - [ ] Partial and complete refresh counters
 - [ ] Complete (slow) refresh: driver change postponed until the panel is identified.
-- [ ] Classic: correct the division by zero in the graph when no precipitation is forecast,
-      if authorized
+- [x] Classic: division by zero in the graph when no precipitation is forecast
 - [ ] Maintenance mode, 15 minutes by default, and protection of web access
 - [ ] Persistent settings in NVS
 - [ ] Basic web interface: status, Wi-Fi, language, units, location, layout, power profiles,
@@ -70,7 +69,8 @@ OpenWeatherMap as the weather provider.
       Credentials are stored in NVS, `secrets.h` remains as a development default
 - [x] Evaluate Open-Meteo as an alternative to OpenWeatherMap
       ([analysis](docs/research/WEATHER_PROVIDERS.md))
-- [ ] Common `WeatherProvider` interface, then Open-Meteo as the default, if approved
+- [ ] Weather providers, see the [plan](docs/WEATHER_PROVIDER_PLAN.md): neutral data model,
+      Open-Meteo, separate settings, then Open-Meteo as the default after its tests
 
 Development tool, to be authorized separately:
 
@@ -94,7 +94,8 @@ Development tool, to be authorized separately:
 
 ## M4 - Climate observatory
 
-- [ ] Historical weather API evaluation
+- [x] Historical weather API evaluation: ERA5 through Open-Meteo
+      ([analysis](docs/research/WEATHER_PROVIDERS.md#historical-data))
 - [ ] Comparison with five-year averages
 - [ ] Climate trend visualization
 - [ ] Climate Observatory screen

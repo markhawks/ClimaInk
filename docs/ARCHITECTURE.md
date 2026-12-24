@@ -334,6 +334,66 @@ off, startup, midnight and daylight saving time.
    [manufacturers](research/VENDOR_QUESTIONS.md) and the tests on the panel.
 2. Pause from 00:00 to 06:00 inherited from upstream. Proposed: remove it in M2.
 
+## Decided: weather providers
+
+**Decisions of 2026-12-24, nothing implemented.** Analysis in
+[WEATHER_PROVIDERS.md](research/WEATHER_PROVIDERS.md), steps in
+[WEATHER_PROVIDER_PLAN.md](WEATHER_PROVIDER_PLAN.md). Points marked *proposal* still need approval.
+
+```text
+Open-Meteo -----+
+OpenWeatherMap -+--> neutral data model --> renderers, frost, history, Telegram, web
+others ---------+    values, source, time
+```
+
+1. The rest of the program uses only the **neutral model**: Celsius, m/s, mm, Unix time, common
+   weather conditions. No code, unit or structure of a service leaves its provider.
+2. A missing value is `NAN`, never 0.
+3. Four services have **separate providers and settings**:
+
+| Service | Default after the migration | Alternatives |
+|---|---|---|
+| Forecast | Open-Meteo | OpenWeatherMap |
+| Air quality | Open-Meteo | OpenWeatherMap |
+| Climate history | Open-Meteo, ERA5 | None for now |
+| Official alerts | None: "not available" | OpenWeatherMap, MeteoAlarm to be evaluated |
+
+4. **Never an automatic change of provider.** After an error the previous data stays, with its
+   source and its age, until the limits for offline data in [UI_DESIGN.md](UI_DESIGN.md).
+5. If the user changes provider, the data of the old one is removed when the first answer of the
+   new one arrives. Until then it stays, with the old source (*proposal*).
+6. **The frost warning is calculated by ClimaInk**, from the forecast and in the future from the
+   outdoor sensor. It never waits for the official alerts and never uses them.
+7. The air quality level is calculated by ClimaInk from the concentrations, for every provider
+   (*proposal*).
+8. Official alerts from OpenWeatherMap need its forecast request: with Open-Meteo for the forecast
+   this means one more download, with its key and subscription.
+
+Settings in NVS: one provider for each service, the OpenWeatherMap key, never shown again in full by
+the web interface, and the declaration of non-commercial use, asked when Open-Meteo is configured
+(*proposal*).
+
+### Climate history
+
+The first data set is **ERA5**, through Open-Meteo:
+
+| Item | Value |
+|---|---|
+| Resolution | 0.25°, about 25 km: an area, not the garden of the user |
+| Period | From 1940, hourly and daily |
+| Delay | 5 days. The missing days are shown as not available yet |
+| Nature | Reconstruction with a model, not measurements of a station |
+
+ERA5 values are compared only with ERA5 averages. Local measurements are a separate series. The
+name of the data set is saved with the data, so different sets can never be mixed.
+
+### Attribution
+
+Each provider has its own text and link, required by its licence. The web interface shows them
+complete, the display in short form next to the data (*proposal*, to be checked with Open-Meteo).
+The terms of every service must be checked again before a public release of ClimaInk, in particular
+for devices given or sold to other people.
+
 ## Display refresh: known facts
 
 The research is in [EPAPER.md](research/EPAPER.md).

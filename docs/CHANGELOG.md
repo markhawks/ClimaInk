@@ -42,6 +42,9 @@ Based on upstream `lmarzen/esp32-weather-epd` at commit `c78ad15e`.
 - Research documents: [e-paper refresh](research/EPAPER.md),
   [display simulator](research/DISPLAY_SIMULATOR.md) and
   [weather providers](research/WEATHER_PROVIDERS.md).
+- Decisions and [implementation plan](WEATHER_PROVIDER_PLAN.md) for the weather providers:
+  neutral data model, Open-Meteo as the future default, separate providers for forecast, air
+  quality, history and alerts, no automatic change. Not implemented.
 - Requirements and design for power profiles, Wi-Fi modes, button, presence-aware
   display and persistent settings, see [ARCHITECTURE.md](ARCHITECTURE.md). Not implemented.
 - Session start and end procedures in `CLAUDE.md`, and [HANDOFF.md](HANDOFF.md).
