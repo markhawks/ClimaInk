@@ -1,0 +1,53 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "ClimaInk: Live Display Simulator",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "-j4",
+        "live"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/simulator"
+      },
+      "problemMatcher": [],
+      "detail": "Build and open the window, Standalone mode",
+      "presentation": {
+        "reveal": "silent",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "ClimaInk: Simulator tests",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "-j4",
+        "test"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/simulator"
+      },
+      "problemMatcher": [],
+      "detail": "Scenarios and logic, without a window",
+      "group": "test"
+    },
+    {
+      "label": "ClimaInk: Simulator window tests",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "-j4",
+        "test-live"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/simulator"
+      },
+      "problemMatcher": [],
+      "detail": "Window with simulated events",
+      "group": "test"
+    }
+  ]
+}

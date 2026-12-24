@@ -79,8 +79,12 @@ using std::min;
 class HostSerial : public Stream
 {
 public:
+  bool enabled = true;
   void begin(unsigned long) {}
-  size_t write(uint8_t c) override { return fputc(c, stderr) == EOF ? 0 : 1; }
+  size_t write(uint8_t c) override
+  {
+    return !enabled || fputc(c, stderr) != EOF ? 1 : 0;
+  }
   int available() override { return 0; }
   int read() override { return -1; }
   int peek() override { return -1; }

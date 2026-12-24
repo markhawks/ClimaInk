@@ -1,11 +1,17 @@
 # ClimaInk Live Display Simulator
 
-**Requirements registered on 2026-12-24. Nothing described here is implemented.** Today
-[simulator/](../simulator/README.md) is a command-line program that draws one scenario,
-saves a PNG file and exits.
+Window to browse the ClimaInk screens on the computer, described in
+[UI_DESIGN.md](UI_DESIGN.md). The code and the instructions are in
+[simulator/](../simulator/README.md).
 
-The Live Display Simulator adds a window to it, to browse the four screens described in
-[UI_DESIGN.md](UI_DESIGN.md). Points marked *proposal* are not requirements and need the
+| Part | Status on 2026-12-24 |
+|---|---|
+| Standalone mode on Linux | **Implemented**, tested by the project owner on 2026-12-24 |
+| ClimaInk screens | Placeholders, marked as such in the image |
+| Windows and macOS | Not tried |
+| Hardware Live, graphic test mode | Not implemented |
+
+ Points marked *proposal* are not requirements and need the
 project owner's approval.
 
 ## Requirements
@@ -26,20 +32,18 @@ project owner's approval.
 
 ## Window
 
-*Proposal:*
-
 ```text
 +--------------------------------------------------------------------+
-|  STANDALONE        scenario: frost                      zoom 100%  |  mode bar
-+-----+--------------------------------------------------------+-----+
-|     |                                                        |     |
-|     |                                                        |     |
-|  <  |              800x480 framebuffer                       |  >  |
-|     |              black and white, nothing added            |     |
-|     |                                                        |     |
-+-----+--------------------------------------------------------+-----+
-|        ( * )  (   )  (   )  (   )      1/4 Dashboard               |  indicators
-|  [Refresh]  [Save PNG]  [Zoom - +]  [Full screen]     last message |  controls
+| [Classic] [ClimaInk]   last message                  | STANDALONE  |
++-----+------------------------------------------+-----+ Scenario    |
+|     |                                          |     |  [frost]    |
+|     |       800x480 framebuffer                |     |  [normal]   |
+|  <  |       black and white, nothing added     |  >  |  ...        |
+|     |                                          |     | Virtual     |
+|     |                                          |     | refreshes   |
++-----+------------------------------------------+-----+  full: 1    |
+| [1 Dashboard] [2 Weather Outlook] [3 ...] [4 ...]    |  partial: 2 |
+| [Full refresh] [Partial] [Save PNG] [1x 2x 3x Fit]   |             |
 +--------------------------------------------------------------------+
 ```
 
@@ -54,22 +58,24 @@ The separation is a rule of the program structure, not only of its appearance:
 
 ## Controls
 
-Keys other than arrows and numbers are a *proposal*.
-
 | Action | Mouse | Keyboard |
 |---|---|---|
 | Previous, next screen | Side arrows | Left, Right |
 | Direct access | Indicators | `1` Dashboard, `2` Weather Outlook, `3` Climate Observatory, `4` Garden Monitor |
-| Virtual refresh | Button | `R` |
+| Layout, Classic or ClimaInk | Buttons | `L` |
+| Scenario | List | Up, Down |
+| Virtual refresh, full or partial | Buttons | `R`, `P` |
 | Save PNG | Button | `S` |
-| Zoom | Buttons | `+`, `-` |
+| Zoom, fit to window | Buttons | `+`, `-`, `0` |
+| Move an image larger than the window | Drag | |
 | Full screen | Button | `F11` or `F`, `Esc` to leave |
-| Graphic test mode | Button | `V` |
+| Close | Window | `Ctrl+Q` |
+| Graphic test mode, future | Button | `V` |
 
 - Numbers work on the main keyboard and on the numeric keypad. `F` is needed because macOS
   can reserve `F11`.
-- A number always means the same screen, even when some screens do not exist yet. A missing
-  screen shows a message in the control area, and the arrows skip it.
+- A number always means the same screen. Screens not implemented yet show a placeholder,
+  marked in the image itself and without weather values.
 - With one screen, as in Classic, the arrows have no effect and the window says so.
 
 **Zoom.** 1x, 2x, 3x and fit to window, always without smoothing. With 1x, 2x and 3x every
@@ -77,8 +83,8 @@ pixel is exact. Fit to window can use a fractional factor: some rows and columns
 wider than others, so judge the details at a whole multiple. On a 1920x1080 monitor 2x, or
 1600x960, leaves 160 pixels on each side for the arrows and 120 in height for the bars.
 
-**PNG.** *Proposal:* saved in `simulator/out/`, already ignored by Git, with screen,
-scenario and time in the name, for example `dashboard_frost_20261224-101500.png`. It never
+**PNG.** Saved in `simulator/out/`, already ignored by Git, with screen,
+scenario and time in the name, for example `classic_dashboard_frost_20261224-101500.png`. It never
 replaces a file and never writes in `expected/`: approved images change only with
 `make update`. In Hardware Live a PNG can contain the real city and real measurements:
 do not publish it without checking.
@@ -90,9 +96,15 @@ The board is not needed. Data comes from the scenarios.
 - Changing screen shows the new image at once. No nominal refresh time, 5-minute interval or
   180-second limit is applied.
 - Navigation does not count as a refresh of the panel, so the counters stay meaningful.
-- *Proposal:* the **virtual refresh** draws the current screen again and sends it to the
-  simulated UC8179 controller. The control area shows the type of refresh, the changed
-  pixels and any incorrect use of the panel. It is also immediate.
+- The **virtual refresh** sends the current screen to the simulated UC8179 controller. The
+  control area shows the type of refresh, the changed pixels, the counters and any incorrect
+  use of the panel. It is also immediate.
+- The virtual panel keeps the last refreshed image. After navigation the window shows
+  "Panel: not refreshed", and the changed pixels are counted from that image.
+- The first refresh is always full. After 5 partial ones in a row the window suggests a full
+  one.
+- "Full (fast)" is what the firmware does today. The complete refresh is not available in
+  the driver, see [EPAPER.md](research/EPAPER.md).
 - The rules of the future `DisplayScheduler` are tested separately, with the scenarios and
   their simulated time. Free navigation must not be mistaken for a test of those rules.
 
@@ -192,7 +204,7 @@ Hardware Live.
 | License | [zlib](https://github.com/libsdl-org/SDL/blob/release-3.4.x/LICENSE.txt), compatible with GPL-3.0 |
 | SDL2 | In [maintenance](https://wiki.libsdl.org/SourceCode), according to the SDL project: not a good start for new code |
 | Included functions | Window, keyboard, mouse, whole-multiple scaling, simple text for the controls, PNG |
-| Fedora 44 | `SDL3` 3.4.22 is installed on the workstation, `SDL3-devel` is not |
+| Fedora 44 | `SDL3` and `SDL3-devel` 3.4.22, installed on the workstation |
 
 No other graphical library is needed.
 
@@ -206,10 +218,11 @@ tested only on Linux:
 | `libpng` | Works | To be installed | To be installed |
 | Serial port, for Hardware Live | To be written | To be written | To be written |
 
+- Two programs share the same code: `climaink-sim`, without SDL, for tests and CI, and
+  `climaink-live`, with the window. The tests in CI do not need SDL.
+
 *Proposals to preserve compatibility:*
 
-- Two programs from the same code: `climaink-sim`, without SDL, for tests and CI, and
-  `climaink-live`, with the window. The current tests do not gain a dependency.
 - System-specific code only in the serial port and in one small platform file.
 - CMake for both, if `make` is a problem on Windows. To be decided with a build test, not
   in advance.
@@ -221,16 +234,18 @@ tested only on Linux:
 *Proposal*, each step to be authorized. Steps 1 to 3 do not need the board and do not change
 the firmware.
 
-1. Window on Linux with the existing Classic screen: zoom, full screen, PNG, virtual refresh.
-2. Navigation, first with test images, then with the ClimaInk screens as they are designed.
+1. Done: window on Linux with Classic, zoom, full screen, PNG, virtual refresh.
+2. Done with placeholders: navigation. The ClimaInk screens replace them one at a time in
+   `simulator/src/screens.cpp`.
 3. Build and start on Windows and macOS in CI.
 4. Hardware Live, after M1 and together with `DisplayScheduler`, in M2.
 5. Graphic test mode.
 
-Tests to write with the code:
+Tested automatically: cyclic navigation, counters separate from the navigation, PNG equal
+to the approved image at 1x, 2x and in full screen.
 
-- navigation is cyclic in both directions and skips missing screens;
-- the framebuffer and the PNG are identical at every zoom and in full screen;
+Tests to write with Hardware Live:
+
 - a sequence of fast requests produces only one refresh, for the last screen;
 - graphic test mode sends nothing to the simulated controller.
 

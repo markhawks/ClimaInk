@@ -8,8 +8,8 @@ The firmware renderer, fonts, icons, Adafruit GFX and GxEPD2 are the real ones, 
 without changes. Only the hardware is simulated: the UC8179 display controller receives
 the same bytes as the real one.
 
-A window to browse the screens is planned, not implemented:
-[LIVE_SIMULATOR.md](../docs/LIVE_SIMULATOR.md).
+There are two programs: `climaink-sim`, without a window, for the tests, and
+`climaink-live`, the [Live Display Simulator](../docs/LIVE_SIMULATOR.md).
 
 ## Requirements
 
@@ -20,7 +20,33 @@ PlatformIO. If the firmware was never compiled:
 pio pkg install -d platformio -e freenove_esp32s3_n16r8
 ```
 
-## Use
+## Live Display Simulator
+
+It also needs SDL 3.4 or later, on Fedora the package `SDL3-devel`.
+
+```sh
+make live                 # opens the window
+make live SCENARIO=frost
+```
+
+From Visual Studio Code: *Terminal > Run Task > ClimaInk: Live Display Simulator*.
+
+| Key | Action |
+|---|---|
+| Left, Right, `1` to `4` | Change screen |
+| Up, Down | Change scenario |
+| `L` | Classic or ClimaInk layout |
+| `R`, `P` | Virtual refresh, full or partial |
+| `S` | Save the screen as PNG in `out/` |
+| `+`, `-`, `0` | Zoom, fit to window |
+| `F11` or `F`, `Esc` | Full screen, leave |
+| `Ctrl+Q` | Close |
+
+Classic is the original dashboard. The ClimaInk screens are placeholders for now.
+
+`make test-live` tests the window with simulated events, without a screen.
+
+## Command line
 
 ```sh
 cd simulator

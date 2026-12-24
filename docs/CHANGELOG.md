@@ -24,8 +24,9 @@ Based on upstream `lmarzen/esp32-weather-epd` at commit `c78ad15e`.
   [manufacturers](research/VENDOR_QUESTIONS.md).
 - User interface requirements in [UI_DESIGN.md](UI_DESIGN.md): layouts, four screens,
   languages, units and location. Not implemented.
-- Requirements of the [Live Display Simulator](LIVE_SIMULATOR.md), an SDL window to browse
-  the screens. Not implemented.
+- [Live Display Simulator](LIVE_SIMULATOR.md), Standalone mode on Linux: SDL3 window with
+  navigation, scenarios, zoom, full screen, PNG and virtual refresh counters. ClimaInk screens
+  are placeholders.
 - Research documents: [e-paper refresh](research/EPAPER.md) and
   [display simulator](research/DISPLAY_SIMULATOR.md).
 - Requirements and design for power profiles, Wi-Fi modes, button, presence-aware

@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # ClimaInk display simulator for Linux. See README.md.
+#
+#   make live   window, needs SDL3
+#   make test   tests without a window and without SDL, as in the CI
 
 FIRMWARE := ../platformio
 LIBDEPS  ?= $(firstword $(wildcard $(FIRMWARE)/.pio/libdeps/*))
@@ -23,7 +26,9 @@ CORE_SRC     := WString Print Stream
 OBJ := $(FIRMWARE_SRC:%=build/fw_%.o) $(CORE_SRC:%=build/core_%.o) \
        build/stdlib_noniso.o build/aqi.o build/Adafruit_GFX.o \
        build/GxEPD2_EPD.o build/GxEPD2_750_GDEY075T7.o \
-       build/main.o build/uc8179.o build/arduino_host.o
+       build/scenario.o build/uc8179.o build/arduino_host.o
+VIEWER := build/viewer.o build/screens.o
+PROGRAMS := build/main.o build/test_viewer.o build/live.o build/ui_text.o
 
 # build/include comes first: its secrets.h hides the private one.
 # char is unsigned on ESP32: fonts and accented letters depend on it.
@@ -43,7 +48,7 @@ ifdef SANITIZE
            -fno-omit-frame-pointer -D_GLIBCXX_SANITIZE_VECTOR=1 -D_GLIBCXX_ASSERTIONS
 endif
 
-.PHONY: all run test update clean
+.PHONY: all run live test test-live update clean
 all: build/climaink-sim build/weather/ready
 
 # One scenario: make run SCENARIO=frost
@@ -51,8 +56,17 @@ run: all
 	mkdir -p out
 	./build/climaink-sim scenarios/$(SCENARIO).json build/weather out
 
-test: all
+# The window: make live, or make live SCENARIO=frost
+live: build/climaink-live build/weather/ready
+	./build/climaink-live --scenario $(SCENARIO)
+
+test: all build/climaink-viewer-test
 	$(PYTHON) run_tests.py
+	./build/climaink-viewer-test .
+
+# The window with real SDL events, without a screen.
+test-live: all build/climaink-live
+	$(PYTHON) test_live.py
 
 # Replaces the approved images: look at them before a commit.
 update: all
@@ -63,7 +77,7 @@ build/weather/ready: scenarios/make_weather.py
 	$(PYTHON) $< build/weather
 	touch $@
 
-build/climaink-sim: $(OBJ)
+build/climaink-sim: build/main.o $(OBJ)
 	$(CXX) $(FLAGS) $^ -lpng -o $@
 
 build/ready: Makefile
@@ -75,7 +89,18 @@ build/ready: Makefile
 	  '#define SECRET_LAT "0"' '#define SECRET_LON "0"' > build/include/secrets.h
 	touch $@
 
-$(OBJ): build/ready
+build/climaink-viewer-test: build/test_viewer.o $(VIEWER) $(OBJ)
+	$(CXX) $(FLAGS) $^ -lpng -o $@
+
+build/climaink-live: build/live.o build/ui_text.o $(VIEWER) $(OBJ)
+	$(CXX) $(FLAGS) $^ -lpng $$(pkg-config --libs sdl3) -o $@
+
+build/live.o: src/live.cpp
+	@pkg-config --exists 'sdl3 >= 3.4' || { \
+	  echo "SDL 3.4 or later not found: on Fedora install SDL3-devel"; exit 1; }
+	$(CXX) $(CPPFLAGS) $$(pkg-config --cflags sdl3) $(CXXFLAGS) -Wall -c $< -o $@
+
+$(OBJ) $(VIEWER) $(PROGRAMS): build/ready
 
 build/fw_%.o: $(FIRMWARE)/src/%.cpp
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
@@ -97,4 +122,4 @@ build/%.o: src/%.cpp
 clean:
 	rm -rf build out
 
--include $(OBJ:.o=.d)
+-include $(OBJ:.o=.d) $(VIEWER:.o=.d) $(PROGRAMS:.o=.d)

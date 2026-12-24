@@ -102,6 +102,10 @@ CI does not test the hardware.
 images. Run `make -C simulator test` after every change to the renderer. See
 [its README](../simulator/README.md).
 
+`make -C simulator live` opens the [Live Display Simulator](LIVE_SIMULATOR.md), also
+available as a Visual Studio Code task in `.vscode/tasks.json`. It needs SDL 3.4 and is not
+built in CI, which runs the tests without a window.
+
 ## End of session
 
 Run `scripts/end-session.sh` to save and verify a backup, see [BACKUP.md](BACKUP.md).
@@ -109,6 +113,6 @@ Run `scripts/end-session.sh` to save and verify a backup, see [BACKUP.md](BACKUP
 ## Before a commit
 
 1. Compile all three environments and the diagnostics project.
-2. Run `make -C simulator test`.
+2. Run `make -C simulator test`, and `test-live` if the window has changed.
 3. Check that `git status` does not list `secrets.h`.
 4. Update [CHANGELOG.md](CHANGELOG.md).

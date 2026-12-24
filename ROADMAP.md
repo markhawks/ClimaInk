@@ -73,8 +73,8 @@ Development tool, to be authorized separately:
 - [x] Linux display simulator with scenarios, approved images and CI job
       ([report](docs/research/DISPLAY_SIMULATOR.md))
 - [ ] Simulator: presence and battery events, together with their modules
-- [ ] Live Display Simulator, Standalone mode: SDL window with navigation, zoom, full
-      screen, virtual refresh and PNG export ([requirements](docs/LIVE_SIMULATOR.md))
+- [x] Live Display Simulator, Standalone mode on Linux: SDL window with navigation, zoom,
+      full screen, virtual refresh and PNG export ([requirements](docs/LIVE_SIMULATOR.md))
 - [ ] Live Display Simulator on Windows and macOS
 - [ ] Hardware Live mode with a Developer firmware, after M1 and with `DisplayScheduler`
 - [ ] Graphic test mode, virtual display only
