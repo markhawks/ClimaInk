@@ -1,0 +1,11 @@
+{
+  "description": "BME280 not found: dashes instead of indoor values",
+  "weather": "normal",
+  "indoor": null,
+  "status": "BME not found",
+  "expect": {
+    "refreshes": [
+      "fast"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "description": "Forecast API: read timeout",
+  "error": {
+    "type": "onecall",
+    "status": -11
+  },
+  "expect": {
+    "refreshes": [
+      "fast"
+    ]
+  }
+}

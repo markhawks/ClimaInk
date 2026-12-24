@@ -1,0 +1,24 @@
+{
+  "status": "future",
+  "requires": [
+    "PresenceManager",
+    "DisplayScheduler"
+  ],
+  "description": "PIR disabled in the configuration: its signals are ignored",
+  "start": "2026-12-24T09:00:00+01:00",
+  "end": "2026-12-24T10:00:00+01:00",
+  "initial": {
+    "presence": false,
+    "pir_enabled": false
+  },
+  "events": [
+    {
+      "at": "2026-12-24T09:10:00+01:00",
+      "type": "motion"
+    }
+  ],
+  "expect": [
+    "The motion has no effect",
+    "The clock interval with the PIR disabled is respected"
+  ]
+}

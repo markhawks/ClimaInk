@@ -1,0 +1,22 @@
+{
+  "description": "Same content drawn twice: no pixel changes",
+  "weather": "normal",
+  "indoor": {
+    "temperature": 20.6,
+    "humidity": 48
+  },
+  "partial": {
+    "after_s": 0,
+    "indoor": {
+      "temperature": 20.6,
+      "humidity": 48
+    }
+  },
+  "expect": {
+    "refreshes": [
+      "fast",
+      "partial"
+    ],
+    "max_partial_pixels": 0
+  }
+}

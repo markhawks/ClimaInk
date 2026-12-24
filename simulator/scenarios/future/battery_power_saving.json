@@ -1,0 +1,28 @@
+{
+  "status": "future",
+  "requires": [
+    "PowerManager"
+  ],
+  "description": "Automatic power saving below 20%",
+  "start": "2026-12-24T10:00:00+01:00",
+  "end": "2026-12-24T16:00:00+01:00",
+  "initial": {
+    "power": "battery"
+  },
+  "events": [
+    {
+      "at": "2026-12-24T10:00:00+01:00",
+      "type": "battery",
+      "percent": 24
+    },
+    {
+      "at": "2026-12-24T12:00:00+01:00",
+      "type": "battery",
+      "percent": 19
+    }
+  ],
+  "expect": [
+    "Before 12:00: sensors every 5 minutes, forecasts every 60",
+    "After 12:00: sensors every 15 minutes, forecasts every 120"
+  ]
+}

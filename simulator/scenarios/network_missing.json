@@ -1,0 +1,11 @@
+{
+  "description": "Wi-Fi network not found",
+  "error": {
+    "type": "network"
+  },
+  "expect": {
+    "refreshes": [
+      "fast"
+    ]
+  }
+}

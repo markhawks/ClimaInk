@@ -1,0 +1,11 @@
+{
+  "description": "Wi-Fi connection failed",
+  "error": {
+    "type": "wifi"
+  },
+  "expect": {
+    "refreshes": [
+      "fast"
+    ]
+  }
+}

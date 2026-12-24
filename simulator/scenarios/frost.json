@@ -1,0 +1,13 @@
+{
+  "description": "Temperatures below zero with a frost alert",
+  "weather": "frost",
+  "indoor": {
+    "temperature": 17.2,
+    "humidity": 35
+  },
+  "expect": {
+    "refreshes": [
+      "fast"
+    ]
+  }
+}

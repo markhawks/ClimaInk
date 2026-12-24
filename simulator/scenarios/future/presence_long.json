@@ -1,0 +1,140 @@
+{
+  "status": "future",
+  "requires": [
+    "PresenceManager",
+    "DisplayScheduler"
+  ],
+  "description": "Continuous presence for two hours",
+  "start": "2026-12-24T18:00:00+01:00",
+  "end": "2026-12-24T20:00:00+01:00",
+  "initial": {
+    "presence": true
+  },
+  "events": [
+    {
+      "at": "2026-12-24T18:00:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T18:04:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T18:08:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T18:12:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T18:16:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T18:20:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T18:24:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T18:28:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T18:32:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T18:36:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T18:40:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T18:44:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T18:48:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T18:52:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T18:56:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T19:00:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T19:04:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T19:08:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T19:12:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T19:16:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T19:20:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T19:24:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T19:28:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T19:32:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T19:36:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T19:40:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T19:44:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T19:48:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T19:52:30+01:00",
+      "type": "motion"
+    },
+    {
+      "at": "2026-12-24T19:56:30+01:00",
+      "type": "motion"
+    }
+  ],
+  "expect": [
+    "The clock changes every minute",
+    "Temperature and pressure add no refresh of their own",
+    "The limit of consecutive partial refreshes is respected"
+  ]
+}

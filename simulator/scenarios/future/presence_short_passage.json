@@ -1,0 +1,24 @@
+{
+  "status": "future",
+  "requires": [
+    "PresenceManager",
+    "DisplayScheduler"
+  ],
+  "description": "One movement, then nobody: the display stops after the timeout",
+  "start": "2026-12-24T10:00:00+01:00",
+  "end": "2026-12-24T10:30:00+01:00",
+  "initial": {
+    "presence": false
+  },
+  "events": [
+    {
+      "at": "2026-12-24T10:00:20+01:00",
+      "type": "motion"
+    }
+  ],
+  "expect": [
+    "The display is reactivated by the motion",
+    "The clock changes every minute until 10:05:20",
+    "No clock update after 10:05:20"
+  ]
+}

@@ -34,3 +34,33 @@ jobs:
 
       - name: Build Hardware Diagnostics
         run: pio run -d diagnostics
+
+  simulator:
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-python@v4
+        with:
+          python-version: '3.13'
+      - name: Install PlatformIO Core and libpng
+        run: |
+          pip install --upgrade platformio
+          sudo apt-get update
+          sudo apt-get install -y g++ make libpng-dev
+
+      - name: Download the firmware libraries and the Arduino core
+        run: pio pkg install -d platformio -e freenove_esp32s3_n16r8
+
+      - name: Test the simulator with memory checks
+        run: make -C simulator -j4 test SANITIZE=1
+
+      - name: Save the images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulator-images
+          path: simulator/out
+          if-no-files-found: ignore

@@ -1,14 +1,44 @@
 # Display simulator research
 
-Date: 2026-12-24. **The feasibility test succeeded.** The code is in
-[simulator/](../../simulator/README.md). The evaluation written before the test follows
-the report.
+Date: 2026-12-24. **The feasibility test succeeded** and the simulator now has 14
+scenarios with automatic tests. The code and the instructions are in
+[simulator/](../../simulator/README.md). This document contains the scenario results, the
+report of the first test and the evaluation written before it.
 
 Goal: design the 800x480 screens on Linux, without the panel, using the same C++
 drawing code as the firmware.
 
 Each statement is marked **[C]** confirmed, by a cited source or by reading the
 code, or **[H]** hypothesis, still to be verified.
+
+## Scenarios and tests
+
+All 14 scenarios pass on Fedora with GCC 16, also with AddressSanitizer and
+UndefinedBehaviorSanitizer. The steps
+of the CI job were rehearsed in a clean Ubuntu 24.04 container with GCC 13: same images, all
+scenarios pass. With the `drawOutlookGraph()` defect restored on purpose, 8 scenarios fail,
+so the job would have found it. It has not run on GitHub yet.
+
+The approved images are in [simulator/expected/](../../simulator/expected/).
+
+### What the scenarios show about the current firmware
+
+1. **An old forecast looks current.** In `stale_forecast` the status bar shows 18:00, but the
+   data is from 10:00 and nothing says so. Today it cannot happen, because the firmware
+   draws only just downloaded data. M2 will use cached data and must show its age.
+2. **A network error hides everything else**, including the indoor sensors, which are not
+   read. Already planned for M2.
+3. **Some messages are not translated**: "BME not found", "Unauthorized", "Read Timeout",
+   "Service Unavailable". They come from the upstream Italian locale.
+4. **Drawing identical content twice changes no pixels**, but it is still a refresh for the
+   panel. Skipping it is a task of the future `DisplayScheduler`.
+
+### Future scenarios
+
+Nine scenarios for presence and battery are ready as descriptions: empty house, short
+passage, long presence, button in standby, PIR disabled, end of daylight saving time, power
+saving, return of USB power and unknown battery. They are **not run**: `PresenceManager`,
+`DisplayScheduler` and the power management do not exist yet.
 
 ## Feasibility test report
 
@@ -60,8 +90,8 @@ off after a partial refresh, the simulator reported both mistakes.
 2. **GxEPD2 1.6.8:** `_pulldown_rst_mode` is copied before being initialized. Harmless,
    because `init()` sets it later.
 
-With these two checks excluded, the undefined behavior checks of the compiler found
-nothing else in this scenario. AddressSanitizer was not used because it is not installed.
+After the correction, AddressSanitizer and UndefinedBehaviorSanitizer report nothing in any
+scenario.
 
 ### Limits
 
@@ -79,8 +109,8 @@ nothing else in this scenario. AddressSanitizer was not used because it is not i
 
 ### Recommended next steps
 
-1. More scenarios: missing sensor, frost, heat, long texts, error screens.
-2. Compilation and image comparison in CI, on Linux.
+1. Done: scenarios, comparison with approved images, CI job for Linux.
+2. More scenarios when needed: heat, long texts, many alerts, low battery screen.
 3. `PresenceManager` and `DisplayScheduler` developed here first, with simulated time and
    events, then on the board.
 

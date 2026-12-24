@@ -1,0 +1,11 @@
+{
+  "description": "NTP synchronization failed",
+  "error": {
+    "type": "time"
+  },
+  "expect": {
+    "refreshes": [
+      "fast"
+    ]
+  }
+}

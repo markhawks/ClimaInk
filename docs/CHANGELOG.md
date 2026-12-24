@@ -18,7 +18,8 @@ Based on upstream `lmarzen/esp32-weather-epd` at commit `c78ad15e`.
 - Roadmap: Wi-Fi configuration through a web portal in M2.
 - End-of-session backup, `scripts/end-session.sh`, documented in
   [BACKUP.md](BACKUP.md).
-- Linux display simulator, feasibility test in `simulator/`.
+- Linux display simulator in `simulator/`: 14 scenarios compared with approved images, 9
+  future scenarios for presence and battery, CI job on Ubuntu.
 - Central GPIO table in [HARDWARE.md](HARDWARE.md), and questions for the display
   [manufacturers](research/VENDOR_QUESTIONS.md).
 - Research documents: [e-paper refresh](research/EPAPER.md) and
@@ -31,7 +32,6 @@ Based on upstream `lmarzen/esp32-weather-epd` at commit `c78ad15e`.
 
 - Out-of-bounds read in `disableBuiltinLED()` on boards with an addressable RGB
   LED, which could freeze the flash and PSRAM pins.
-
 - Out-of-bounds writes in `drawOutlookGraph()`: the coordinate vectors reserved memory
   but had size zero. Found with the simulator, confirmed with AddressSanitizer. The
   dashboard image is unchanged.

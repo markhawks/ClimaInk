@@ -1,0 +1,13 @@
+{
+  "description": "Normal conditions, all data available",
+  "weather": "normal",
+  "indoor": {
+    "temperature": 20.6,
+    "humidity": 48
+  },
+  "expect": {
+    "refreshes": [
+      "fast"
+    ]
+  }
+}

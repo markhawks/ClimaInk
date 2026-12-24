@@ -65,9 +65,9 @@ OpenWeatherMap as the weather provider.
 
 Development tool, to be authorized separately:
 
-- [x] Linux display simulator, feasibility test with PNG of the original dashboard
+- [x] Linux display simulator with scenarios, approved images and CI job
       ([report](docs/research/DISPLAY_SIMULATOR.md))
-- [ ] Simulator: scenarios, presence events, CI
+- [ ] Simulator: presence and battery events, together with their modules
 
 ## M3 - Interactive interface
 

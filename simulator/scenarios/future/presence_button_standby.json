@@ -1,0 +1,24 @@
+{
+  "status": "future",
+  "requires": [
+    "PresenceManager",
+    "DisplayScheduler"
+  ],
+  "description": "The button reactivates the display without changing screen",
+  "start": "2026-12-24T12:00:00+01:00",
+  "end": "2026-12-24T12:10:00+01:00",
+  "initial": {
+    "presence": false
+  },
+  "events": [
+    {
+      "at": "2026-12-24T12:03:00+01:00",
+      "type": "button",
+      "duration_ms": 200
+    }
+  ],
+  "expect": [
+    "The display is reactivated",
+    "The screen does not change"
+  ]
+}

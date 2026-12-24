@@ -1,0 +1,26 @@
+{
+  "description": "Deliberate mistake: panel left powered on after a partial refresh",
+  "weather": "normal",
+  "indoor": {
+    "temperature": 20.6,
+    "humidity": 48
+  },
+  "partial": {
+    "after_s": 300,
+    "indoor": {
+      "temperature": 21.3,
+      "humidity": 47
+    },
+    "misuse": "left_on"
+  },
+  "expect": {
+    "refreshes": [
+      "fast",
+      "partial"
+    ],
+    "problems": [
+      "left powered on"
+    ],
+    "compare": false
+  }
+}

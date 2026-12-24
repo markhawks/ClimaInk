@@ -1,0 +1,14 @@
+{
+  "description": "Forecast downloaded 8 hours ago. The current firmware does not mark it as old",
+  "weather": "normal",
+  "now_offset_s": 28800,
+  "indoor": {
+    "temperature": 20.6,
+    "humidity": 48
+  },
+  "expect": {
+    "refreshes": [
+      "fast"
+    ]
+  }
+}

@@ -30,8 +30,9 @@ original firmware was saved before the upload, see [BACKUP.md](BACKUP.md).
 - CI for all environments and the diagnostics: **successful on Linux, Windows and
   macOS** at commit `54dde31a`, see [DEVELOPMENT.md](DEVELOPMENT.md).
 - Research on [e-paper refresh](research/EPAPER.md).
-- Linux display simulator: **feasibility test successful**, PNG of the original dashboard,
-  see the [report](research/DISPLAY_SIMULATOR.md).
+- Linux display simulator: 14 scenarios pass, also with memory checks, see the
+  [report](research/DISPLAY_SIMULATOR.md). The CI job has not run on GitHub yet.
+- Out-of-bounds writes in `drawOutlookGraph()` corrected.
 - Central GPIO table in [HARDWARE.md](HARDWARE.md).
 - Requirements for power profiles, Wi-Fi modes, button and NVS settings, documented in
   [ARCHITECTURE.md](ARCHITECTURE.md). Not implemented.
@@ -84,7 +85,7 @@ More in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Commits
 
-On `develop`, pushed to `origin` on 2026-12-23. `main` is unchanged:
+On `develop`. The commits up to `54dde31a` are on `origin`. `main` is unchanged:
 
 | Commit | Content |
 |---|---|
@@ -93,6 +94,8 @@ On `develop`, pushed to `origin` on 2026-12-23. `main` is unchanged:
 | `b5dd2634` | Session procedures, backup script, this file |
 | `e4638403` | Update of this file |
 | `54dde31a` | Python 3.13 in CI |
+| `936c0de1` | Simulator, research, M2 requirements (local) |
+| `27c0498c` | Fix in the outlook graph (local) |
 
 Later commits, including session 002, are local: they need authorization to be pushed.
 
@@ -120,8 +123,8 @@ ESP32-S3 supports 2.4 GHz Wi-Fi only.
 
 ## Next activities, by priority
 
-1. Evaluate the simulator report and decide the next steps: scenarios, CI, presence
-   modules.
+1. Push `develop`, if authorized, and check the new simulator job in GitHub Actions.
+   Then decide whether to develop the presence modules in the simulator.
 2. Send the [questions](research/VENDOR_QUESTIONS.md) to Waveshare and Good Display.
 3. Confirm the points "Still open" in [ARCHITECTURE.md](ARCHITECTURE.md).
 4. Propose the `drawOutlookGraph()` correction to the upstream project, if authorized.

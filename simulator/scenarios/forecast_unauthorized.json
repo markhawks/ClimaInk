@@ -1,0 +1,12 @@
+{
+  "description": "Forecast API: invalid key, HTTP 401",
+  "error": {
+    "type": "onecall",
+    "status": 401
+  },
+  "expect": {
+    "refreshes": [
+      "fast"
+    ]
+  }
+}

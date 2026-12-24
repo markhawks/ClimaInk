@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Linux feasibility test of the ClimaInk display simulator. See README.md.
+# ClimaInk display simulator for Linux. See README.md.
 
 FIRMWARE := ../platformio
 LIBDEPS  ?= $(firstword $(wildcard $(FIRMWARE)/.pio/libdeps/*))
 CORE     ?= $(HOME)/.platformio/packages/framework-arduinoespressif32/cores/esp32
-SCENARIO ?= scenarios/winter
+PYTHON   ?= python3
+SCENARIO ?= normal
 
 ifeq ($(wildcard $(CORE)/WString.cpp),)
   $(error Arduino core not found in $(CORE): build the firmware with PlatformIO first)
@@ -31,16 +32,36 @@ CPPFLAGS := -Ibuild/include -Iinclude -Isrc -I$(FIRMWARE)/include -I$(ASSETS) \
             -Ibuild/libs/ArduinoJson/src \
             -DARDUINO=10812 -DESP32 -DARDUINO_ARCH_ESP32 -DBOARD_CLIMAINK_S3 \
             -include include/Arduino.h -MMD -MP
-FLAGS    := -O1 -g -funsigned-char $(EXTRA)
-CXXFLAGS := $(FLAGS) -std=gnu++17
-CFLAGS   := $(FLAGS)
+FLAGS     = -O1 -g -funsigned-char $(EXTRA)
+CXXFLAGS  = $(FLAGS) -std=gnu++17
+CFLAGS    = $(FLAGS)
 
-.PHONY: all run clean
-all: build/climaink-sim
+# make test SANITIZE=1: memory and undefined behavior checks. Use after make clean.
+# It needs the libasan and libubsan libraries.
+ifdef SANITIZE
+  override EXTRA += -fsanitize=address,undefined -fno-sanitize-recover=all \
+           -fno-omit-frame-pointer -D_GLIBCXX_SANITIZE_VECTOR=1 -D_GLIBCXX_ASSERTIONS
+endif
 
+.PHONY: all run test update clean
+all: build/climaink-sim build/weather/ready
+
+# One scenario: make run SCENARIO=frost
 run: all
 	mkdir -p out
-	./build/climaink-sim $(SCENARIO) out/dashboard.png out/dashboard_partial.png
+	./build/climaink-sim scenarios/$(SCENARIO).json build/weather out
+
+test: all
+	$(PYTHON) run_tests.py
+
+# Replaces the approved images: look at them before a commit.
+update: all
+	$(PYTHON) run_tests.py --update
+
+build/weather/ready: scenarios/make_weather.py
+	mkdir -p build/weather
+	$(PYTHON) $< build/weather
+	touch $@
 
 build/climaink-sim: $(OBJ)
 	$(CXX) $(FLAGS) $^ -lpng -o $@

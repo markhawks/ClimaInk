@@ -1,0 +1,26 @@
+{
+  "description": "Deliberate mistake: partial refresh after deep sleep without the previous image",
+  "weather": "normal",
+  "indoor": {
+    "temperature": 20.6,
+    "humidity": 48
+  },
+  "partial": {
+    "after_s": 300,
+    "indoor": {
+      "temperature": 21.3,
+      "humidity": 47
+    },
+    "misuse": "lost_image"
+  },
+  "expect": {
+    "refreshes": [
+      "fast",
+      "partial"
+    ],
+    "problems": [
+      "wrong previous image"
+    ],
+    "compare": false
+  }
+}

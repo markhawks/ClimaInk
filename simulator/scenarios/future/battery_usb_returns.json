@@ -1,0 +1,33 @@
+{
+  "status": "future",
+  "requires": [
+    "PowerManager"
+  ],
+  "description": "USB power returns during power saving",
+  "start": "2026-12-24T10:00:00+01:00",
+  "end": "2026-12-24T12:00:00+01:00",
+  "initial": {
+    "power": "battery"
+  },
+  "events": [
+    {
+      "at": "2026-12-24T10:00:00+01:00",
+      "type": "battery",
+      "percent": 15
+    },
+    {
+      "at": "2026-12-24T11:00:00+01:00",
+      "type": "power",
+      "source": "usb"
+    },
+    {
+      "at": "2026-12-24T11:00:05+01:00",
+      "type": "charging",
+      "active": true
+    }
+  ],
+  "expect": [
+    "After 11:00 the USB profile is active: sensors every 5 minutes, forecasts every 30",
+    "The charging state is shown"
+  ]
+}

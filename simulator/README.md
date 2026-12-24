@@ -1,34 +1,69 @@
 # ClimaInk display simulator
 
-Feasibility test: it draws the original ClimaInk dashboard on Linux and saves it as an
-800x480 PNG. Results and limits are in
+It draws the ClimaInk screens on Linux, saves them as 800x480 PNG files and checks how the
+panel is used. Results and limits are in
 [DISPLAY_SIMULATOR.md](../docs/research/DISPLAY_SIMULATOR.md).
 
 The firmware renderer, fonts, icons, Adafruit GFX and GxEPD2 are the real ones, compiled
 without changes. Only the hardware is simulated: the UC8179 display controller receives
 the same bytes as the real one.
 
-## Use
+## Requirements
 
-Requirements: `g++`, `make`, `libpng` headers, and the firmware compiled at least once
-with PlatformIO, which downloads the libraries and the Arduino core.
+`g++`, `make`, Python 3.11 or later, the `libpng` headers, and the libraries downloaded by
+PlatformIO. If the firmware was never compiled:
+
+```sh
+pio pkg install -d platformio -e freenove_esp32s3_n16r8
+```
+
+## Use
 
 ```sh
 cd simulator
-make run
+make run SCENARIO=frost   # one scenario, image in out/
+make test                 # all the scenarios
+make update               # replace the approved images
 ```
 
-Output in `out/`:
+After `make update`, look at the new images in `expected/` before a commit.
 
-- `dashboard.png`: the dashboard after a full refresh;
-- `dashboard_partial.png`: five minutes later, after a partial refresh.
+Memory checks, with the `libasan` and `libubsan` packages installed:
 
-The program prints each refresh with its type and the changed area. It ends with an
-error if the panel is used incorrectly.
+```sh
+make clean && make test SANITIZE=1
+```
 
-Other scenarios: `make run SCENARIO=<directory>`, with `onecall.json` and
-`air_pollution.json` in OpenWeatherMap format. `scenarios/make_winter.py` generates the
-example, with invented data.
+## Tests
+
+For each file in `scenarios/` the test checks:
+
+- the image, pixel by pixel, against the approved one in `expected/`;
+- the number and type of refreshes;
+- that a partial refresh changes only a few pixels, where a limit is given;
+- that the panel is used correctly;
+- that two runs give the same image.
+
+If an image is different, `out/diff/` shows the different pixels in black.
+
+| Scenario | Content |
+|---|---|
+| `normal`, `normal_partial`, `unchanged_partial` | All data available, then a partial refresh with new or identical data |
+| `frost` | Temperatures below zero, frost alert |
+| `sensor_missing` | BME280 not found |
+| `network_missing`, `wifi_failed`, `time_failed` | Network not found, connection failed, NTP failed |
+| `forecast_unauthorized`, `forecast_timeout`, `air_unavailable` | Errors of the weather services |
+| `stale_forecast` | Forecast 8 hours old |
+| `misuse_lost_image`, `misuse_left_on` | Deliberate mistakes, which the simulator must report |
+
+`scenarios/make_weather.py` generates the weather data: invented values, a fixed date and no
+real location.
+
+### Future scenarios
+
+`scenarios/future/` describes presence and battery cases as a list of events and expected
+results in words. They need modules that do not exist yet, so the test only checks that the
+files are valid and reports them as **NOT RUN**.
 
 ## Privacy
 

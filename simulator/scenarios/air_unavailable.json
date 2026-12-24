@@ -1,0 +1,12 @@
+{
+  "description": "Air quality API: service unavailable, HTTP 503",
+  "error": {
+    "type": "air_pollution",
+    "status": 503
+  },
+  "expect": {
+    "refreshes": [
+      "fast"
+    ]
+  }
+}

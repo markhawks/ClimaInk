@@ -90,11 +90,16 @@ at commit `54dde31a`:
 RAM and flash usage matches the local builds. CI uses Python 3.13: version 3.9 is not
 available on the current Ubuntu runner, and the first run failed for this reason.
 
-CI only compiles. It does not test the hardware.
+A second job, on Ubuntu only, runs the display simulator tests with memory checks and saves
+the images as the `simulator-images` artifact. It has been rehearsed locally in an Ubuntu
+24.04 container, but **it has not run on GitHub yet**.
+
+CI does not test the hardware.
 
 ## Display simulator
 
-`simulator/` draws the dashboard on Linux and saves a PNG, without the board. See
+`simulator/` draws the screens on Linux without the board and compares them with approved
+images. Run `make -C simulator test` after every change to the renderer. See
 [its README](../simulator/README.md).
 
 ## End of session
@@ -104,5 +109,6 @@ Run `scripts/end-session.sh` to save and verify a backup, see [BACKUP.md](BACKUP
 ## Before a commit
 
 1. Compile all three environments and the diagnostics project.
-2. Check that `git status` does not list `secrets.h`.
-3. Update [CHANGELOG.md](CHANGELOG.md).
+2. Run `make -C simulator test`.
+3. Check that `git status` does not list `secrets.h`.
+4. Update [CHANGELOG.md](CHANGELOG.md).

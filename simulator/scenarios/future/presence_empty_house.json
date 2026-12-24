@@ -1,0 +1,19 @@
+{
+  "status": "future",
+  "requires": [
+    "PresenceManager",
+    "DisplayScheduler"
+  ],
+  "description": "Nobody at home for a day: only the maintenance refresh",
+  "start": "2026-12-24T00:00:00+01:00",
+  "end": "2026-12-25T00:00:00+01:00",
+  "initial": {
+    "presence": false
+  },
+  "events": [],
+  "expect": [
+    "No clock update",
+    "Exactly one maintenance refresh in 24 hours",
+    "Sensors acquired every 5 minutes"
+  ]
+}
