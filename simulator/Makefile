@@ -21,7 +21,8 @@ ASSETS := $(FIRMWARE)/lib/esp32-weather-epd-assets
 AQI    := $(FIRMWARE)/lib/pollutant-concentration-to-aqi
 
 # Real sources, compiled without changes. Links avoid spaces in the paths.
-FIRMWARE_SRC := renderer display_utils api_response locale _strftime conversions config
+FIRMWARE_SRC := renderer display_utils api_response locale _strftime conversions config \
+                weather open_meteo
 CORE_SRC     := WString Print Stream
 CLIMAINK := build/climaink_data.o build/climaink/air_quality.o build/climaink/dashboard.o build/climaink/graphics.o \
             build/climaink/texts_en_GB.o
@@ -30,11 +31,11 @@ OBJ := $(FIRMWARE_SRC:%=build/fw_%.o) $(CORE_SRC:%=build/core_%.o) \
        build/GxEPD2_EPD.o build/GxEPD2_750_GDEY075T7.o \
        $(CLIMAINK) build/screens.o build/scenario.o build/uc8179.o build/arduino_host.o
 VIEWER := build/viewer.o
-PROGRAMS := build/main.o build/test_viewer.o build/test_dashboard.o build/test_firmware.o build/live.o build/ui_text.o
+PROGRAMS := build/main.o build/test_viewer.o build/test_dashboard.o build/test_firmware.o build/test_weather.o build/live.o build/ui_text.o
 
 # build/include comes first: its secrets.h hides the private one.
 # char is unsigned on ESP32: fonts and accented letters depend on it.
-CPPFLAGS := -Ibuild/include -Iinclude -Isrc -I$(FIRMWARE)/include -I$(ASSETS) \
+CPPFLAGS := -Ibuild/include -Iinclude -Isrc -I$(FIRMWARE)/include -I$(FIRMWARE)/headless -I$(ASSETS) \
             -I$(AQI) -I$(CORE) -Ibuild/gfx -Ibuild/libs/GxEPD2/src \
             -Ibuild/libs/ArduinoJson/src \
             -DARDUINO=10812 -DESP32 -DARDUINO_ARCH_ESP32 -DBOARD_CLIMAINK_S3 \
@@ -64,11 +65,13 @@ run: all
 live: build/climaink-live build/weather/ready
 	./build/climaink-live --scenario $(SCENARIO)
 
-test: all build/climaink-viewer-test build/climaink-dashboard-test build/climaink-firmware-test
+test: all build/climaink-viewer-test build/climaink-dashboard-test \
+      build/climaink-firmware-test build/climaink-weather-test
 	$(PYTHON) run_tests.py
 	./build/climaink-viewer-test .
 	./build/climaink-dashboard-test .
 	./build/climaink-firmware-test .
+	./build/climaink-weather-test .
 
 # The window with real SDL events, without a screen.
 test-live: all build/climaink-live
@@ -104,6 +107,9 @@ build/climaink-dashboard-test: build/test_dashboard.o $(OBJ)
 build/climaink-firmware-test: build/test_firmware.o $(OBJ)
 	$(CXX) $(FLAGS) $^ -lpng -o $@
 
+build/climaink-weather-test: build/test_weather.o $(OBJ)
+	$(CXX) $(FLAGS) $^ -lpng -o $@
+
 build/climaink-live: build/live.o build/ui_text.o $(VIEWER) $(OBJ)
 	$(CXX) $(FLAGS) $^ -lpng $$(pkg-config --libs sdl3) -o $@
 
@@ -116,6 +122,8 @@ $(OBJ) $(VIEWER) $(PROGRAMS): build/ready
 
 build/fw_%.o: $(FIRMWARE)/src/%.cpp
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+# These functions run on the board together with a TLS connection, with a stack of 8 KB.
+build/fw_weather.o build/fw_open_meteo.o: override EXTRA += -Werror=frame-larger-than=4096
 build/core_%.o: $(CORE)/%.cpp
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 build/stdlib_noniso.o: $(CORE)/stdlib_noniso.c
