@@ -38,9 +38,9 @@ int main(int argc, char **argv)
   CHECK(viewer.image() == classic);
 
   // Scenarios only for ClimaInk are refused by Classic and left when returning to it.
-  CHECK(!viewer.selectScenario("mild"));
+  CHECK(!viewer.selectScenario("on_battery"));
   viewer.selectLayout(Layout::ClimaInk);
-  CHECK(viewer.selectScenario("mild") && viewer.image() != classic);
+  CHECK(viewer.selectScenario("on_battery") && viewer.image() != classic);
   viewer.selectLayout(Layout::Classic);
   CHECK(viewer.scenarios()[viewer.scenario()] == "normal" && viewer.image() == classic);
 

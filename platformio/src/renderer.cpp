@@ -1605,7 +1605,9 @@ void drawOutlookGraph(const owm_hourly_t *hourly, const owm_daily_t *daily,
 
     x0_t = static_cast<int>(std::round( xPos0 + 1 + (i * xInterval)));
     x1_t = static_cast<int>(std::round( xPos0 + 1 + ((i + 1) * xInterval) ));
-    yPxPerUnit = (yPos1 - yPos0) / precipBoundMax;
+    // Without precipitation there is no scale: dividing by zero would give an
+    // invalid coordinate and an almost endless drawing loop.
+    yPxPerUnit = precipBoundMax > 0 ? (yPos1 - yPos0) / precipBoundMax : 0.0f;
     y0_t = static_cast<int>(std::round( yPos1 - (yPxPerUnit * (precipVal)) ));
     y1_t = yPos1;
 

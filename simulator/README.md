@@ -87,7 +87,8 @@ If an image is different, `out/diff/` shows the different pixels in black.
 | `forecast_unauthorized`, `forecast_timeout`, `air_unavailable` | Errors of the weather services |
 | `stale_forecast` | Forecast 8 hours old |
 | `misuse_lost_image`, `misuse_left_on` | Deliberate mistakes, which the simulator must report |
-| `mild`, `outdoor_old`, `outdoor_offline`, `on_battery`, `hardware_unknown`, `long_texts`, `partial_data` | Only for ClimaInk: `layouts` in the file |
+| `mild` | No warnings and no precipitation. It also protects from a division by zero in the original graph |
+| `outdoor_old`, `outdoor_offline`, `on_battery`, `hardware_unknown`, `long_texts`, `partial_data` | Only for ClimaInk: `layouts` in the file |
 
 Every scenario is also drawn with the ClimaInk Dashboard and compared with
 `expected/climaink/` and, with descriptive labels, `expected/climaink-labels/`: provisional
