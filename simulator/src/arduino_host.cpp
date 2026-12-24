@@ -12,6 +12,7 @@ SPIClass SPI;
 
 static uint64_t nowUs = 0;
 static bool dataMode = true;
+bool busyStuck = false; // for the tests: display missing, BUSY always active
 
 extern "C"
 {
@@ -25,7 +26,7 @@ void digitalWrite(uint8_t pin, uint8_t value)
 
 int digitalRead(uint8_t pin)
 {
-  return pin == PIN_EPD_BUSY && controller.busy() ? LOW : HIGH;
+  return pin == PIN_EPD_BUSY && (busyStuck || controller.busy()) ? LOW : HIGH;
 }
 
 uint16_t analogRead(uint8_t) { return 0; }

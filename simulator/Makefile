@@ -30,7 +30,7 @@ OBJ := $(FIRMWARE_SRC:%=build/fw_%.o) $(CORE_SRC:%=build/core_%.o) \
        build/GxEPD2_EPD.o build/GxEPD2_750_GDEY075T7.o \
        $(CLIMAINK) build/screens.o build/scenario.o build/uc8179.o build/arduino_host.o
 VIEWER := build/viewer.o
-PROGRAMS := build/main.o build/test_viewer.o build/test_dashboard.o build/live.o build/ui_text.o
+PROGRAMS := build/main.o build/test_viewer.o build/test_dashboard.o build/test_firmware.o build/live.o build/ui_text.o
 
 # build/include comes first: its secrets.h hides the private one.
 # char is unsigned on ESP32: fonts and accented letters depend on it.
@@ -64,10 +64,11 @@ run: all
 live: build/climaink-live build/weather/ready
 	./build/climaink-live --scenario $(SCENARIO)
 
-test: all build/climaink-viewer-test build/climaink-dashboard-test
+test: all build/climaink-viewer-test build/climaink-dashboard-test build/climaink-firmware-test
 	$(PYTHON) run_tests.py
 	./build/climaink-viewer-test .
 	./build/climaink-dashboard-test .
+	./build/climaink-firmware-test .
 
 # The window with real SDL events, without a screen.
 test-live: all build/climaink-live
@@ -98,6 +99,9 @@ build/climaink-viewer-test: build/test_viewer.o $(VIEWER) $(OBJ)
 	$(CXX) $(FLAGS) $^ -lpng -o $@
 
 build/climaink-dashboard-test: build/test_dashboard.o $(OBJ)
+	$(CXX) $(FLAGS) $^ -lpng -o $@
+
+build/climaink-firmware-test: build/test_firmware.o $(OBJ)
 	$(CXX) $(FLAGS) $^ -lpng -o $@
 
 build/climaink-live: build/live.o build/ui_text.o $(VIEWER) $(OBJ)

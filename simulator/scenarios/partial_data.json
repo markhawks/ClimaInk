@@ -1,9 +1,6 @@
 {
   "description": "Fields missing from the weather service: humidity, feels like, PM2.5",
   "weather": "partial",
-  "layouts": [
-    "ClimaInk"
-  ],
   "indoor": {
     "temperature": 20.6
   },

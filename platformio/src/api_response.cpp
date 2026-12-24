@@ -20,6 +20,43 @@
 #include "api_response.h"
 #include "config.h"
 
+/* ArduinoJson turns a missing field into 0. For the values that every screen
+ * needs this would be a wrong forecast, such as 0 K: a response without them is
+ * reported as incomplete, like one interrupted by the network.
+ */
+static bool hasEssentialFields(JsonDocument &doc)
+{
+  const int minDaily = 5; // days shown on the screen
+  JsonObject current = doc["current"];
+  if (!current["dt"].is<int64_t>() || !current["temp"].is<float>())
+  {
+    return false;
+  }
+  JsonArray hourly = doc["hourly"];
+  JsonArray daily  = doc["daily"];
+  if (hourly.size() < static_cast<size_t>(HOURLY_GRAPH_MAX)
+   || daily.size() < static_cast<size_t>(minDaily))
+  {
+    return false;
+  }
+  for (JsonObject hour : hourly)
+  {
+    if (!hour["dt"].is<int64_t>() || !hour["temp"].is<float>())
+    {
+      return false;
+    }
+  }
+  for (JsonObject day : daily)
+  {
+    if (!day["dt"].is<int64_t>() || !day["temp"]["min"].is<float>()
+     || !day["temp"]["max"].is<float>())
+    {
+      return false;
+    }
+  }
+  return true;
+} // end hasEssentialFields
+
 DeserializationError deserializeOneCall(WiFiClient &json,
                                         owm_resp_onecall_t &r)
 {
@@ -59,6 +96,11 @@ DeserializationError deserializeOneCall(WiFiClient &json,
 #endif
   if (error) {
     return error;
+  }
+
+  if (!hasEssentialFields(doc))
+  {
+    return DeserializationError::IncompleteInput;
   }
 
   r.lat             = doc["lat"]            .as<float>();
@@ -181,6 +223,8 @@ DeserializationError deserializeOneCall(WiFiClient &json,
   }
 
 #if DISPLAY_ALERTS
+  // Without deep sleep the structure still has the alerts of the last download.
+  r.alerts.clear();
   i = 0;
   for (JsonObject alerts : doc["alerts"].as<JsonArray>())
   {
@@ -221,6 +265,11 @@ DeserializationError deserializeAirQuality(WiFiClient &json,
 #endif
   if (error) {
     return error;
+  }
+
+  if (doc["list"].size() == 0)
+  {
+    return DeserializationError::IncompleteInput;
   }
 
   r.coord.lat = doc["coord"]["lat"].as<float>();

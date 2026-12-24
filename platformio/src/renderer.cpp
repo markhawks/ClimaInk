@@ -601,7 +601,7 @@ void drawCurrentHumidity(const owm_current_t &current)
 
   // humidity
   display.setFont(&FONT_12pt8b);
-  dataStr = String(current.humidity);
+  dataStr = current.humidity > 0 ? String(current.humidity) : String("--");
   drawString(48 + (162 * PosX), 204 + 17 / 2 + (48 + 8) * PosY + 48 / 2, dataStr, LEFT);
   display.setFont(&FONT_8pt8b);
   drawString(display.getCursorX(), 204 + 17 / 2 + (48 + 8) * PosY + 48 / 2,
@@ -670,6 +670,10 @@ void drawCurrentPressure(const owm_current_t &current)
                    ) / 1e2f, 2);
   unitStr = String(" ") + TXT_UNITS_PRES_POUNDSPERSQUAREINCH;
 #endif
+  if (current.pressure <= 0)
+  { // missing in the response
+    dataStr = "--";
+  }
   display.setFont(&FONT_12pt8b);
   drawString(48 + (162 * PosX), 204 + 17 / 2 + (48 + 8) * PosY + 48 / 2, dataStr, LEFT);
   display.setFont(&FONT_8pt8b);
@@ -981,6 +985,10 @@ void drawCurrentConditions(const owm_current_t &current,
                      kelvin_to_fahrenheit(current.feels_like))))
             + '\260';
 #endif
+  if (current.feels_like <= 0)
+  { // 0 K: missing in the response
+    dataStr = String(TXT_FEELS_LIKE) + " --";
+  }
   display.setFont(&FONT_12pt8b);
 #ifndef DISP_BW_V1
   drawString(196 + 164 / 2, 98 + 69 / 2 + 12 + 17, dataStr, CENTER);

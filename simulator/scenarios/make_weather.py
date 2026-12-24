@@ -124,7 +124,8 @@ def onecall(data):
                     "tags": [tag]} for event, tag in data["alerts"]],
     }
     if data.get("partial"):
-        del result["current"]["feels_like"]
+        for name in ("feels_like", "humidity", "pressure"):
+            del result["current"][name]
     return result
 
 

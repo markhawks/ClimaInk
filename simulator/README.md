@@ -88,7 +88,8 @@ If an image is different, `out/diff/` shows the different pixels in black.
 | `stale_forecast` | Forecast 8 hours old |
 | `misuse_lost_image`, `misuse_left_on` | Deliberate mistakes, which the simulator must report |
 | `mild` | No warnings and no precipitation. It also protects from a division by zero in the original graph |
-| `outdoor_old`, `outdoor_offline`, `on_battery`, `hardware_unknown`, `long_texts`, `partial_data` | Only for ClimaInk: `layouts` in the file |
+| `partial_data` | Fields missing in the answers of the weather services |
+| `outdoor_old`, `outdoor_offline`, `on_battery`, `hardware_unknown`, `long_texts` | Only for ClimaInk: `layouts` in the file |
 
 Every scenario is also drawn with the ClimaInk Dashboard and compared with
 `expected/climaink/` and, with descriptive labels, `expected/climaink-labels/`: provisional
@@ -103,6 +104,12 @@ real location.
 `scenarios/future/` describes presence and battery cases as a list of events and expected
 results in words. They need modules that do not exist yet, so the test only checks that the
 files are valid and reports them as **NOT RUN**.
+
+### Parser and display fault
+
+`climaink-firmware-test` checks the firmware functions with damaged data: answers without
+essential fields are refused, warnings do not accumulate, and a BUSY signal that never ends
+does not block the driver.
 
 ## Privacy
 

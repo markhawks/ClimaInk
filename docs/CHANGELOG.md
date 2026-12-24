@@ -33,6 +33,10 @@ Based on upstream `lmarzen/esp32-weather-epd` at commit `c78ad15e`.
   placeholders.
 - Fixed a division by zero in the original outlook graph: without precipitation in the next
   24 hours the drawing practically never ended.
+- Weather answers without essential values are refused as incomplete. Missing feels like,
+  humidity and pressure are `--` instead of -273°, 0% and 0 hPa. Wind, UV index, visibility,
+  precipitation probability and pollutants still become 0 if they are missing.
+- Weather alerts no longer accumulate when the board does not enter deep sleep.
 - Research documents: [e-paper refresh](research/EPAPER.md) and
   [display simulator](research/DISPLAY_SIMULATOR.md).
 - Requirements and design for power profiles, Wi-Fi modes, button, presence-aware
