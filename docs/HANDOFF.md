@@ -115,8 +115,6 @@ Use `git log origin/develop..develop` to list commits not pushed yet.
    continuously on the real panel.
 8. The HC-SR501 is compatible according to its datasheet, but its output must be measured
    before connecting it, see [HARDWARE.md](HARDWARE.md).
-9. Upstream `drawOutlookGraph()` writes to vectors without setting their size: no visible
-   effect, correction to be authorized.
 
 ESP32-S3 supports 2.4 GHz Wi-Fi only.
 
@@ -126,7 +124,7 @@ ESP32-S3 supports 2.4 GHz Wi-Fi only.
    modules.
 2. Send the [questions](research/VENDOR_QUESTIONS.md) to Waveshare and Good Display.
 3. Confirm the points "Still open" in [ARCHITECTURE.md](ARCHITECTURE.md).
-4. Authorize or postpone the correction of `drawOutlookGraph()`.
+4. Propose the `drawOutlookGraph()` correction to the upstream project, if authorized.
 5. On delivery: check HAT revision and panel label, wire and test the BME280, then
    the Waveshare display with a full refresh.
 6. Run the complete ClimaInk firmware cycle and close M1.

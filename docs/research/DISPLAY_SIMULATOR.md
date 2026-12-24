@@ -54,8 +54,9 @@ off after a partial refresh, the simulator reported both mistakes.
 1. **Upstream, `renderer.cpp`, `drawOutlookGraph()`:** the vectors `x_t` and `y_t` use
    `reserve()` and are then written with `[]`, but their size is still zero. This is
    undefined behavior. It works because the memory exists, so there is no visible
-   effect. Correction: create them with the right size. **Not modified**, it needs
-   authorization.
+   effect. **Corrected** by
+   using `resize()`. AddressSanitizer reports `container-overflow` before the change and
+   nothing after it, and the image is identical.
 2. **GxEPD2 1.6.8:** `_pulldown_rst_mode` is copied before being initialized. Harmless,
    because `init()` sets it later.
 

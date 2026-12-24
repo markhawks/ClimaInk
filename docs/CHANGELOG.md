@@ -32,6 +32,10 @@ Based on upstream `lmarzen/esp32-weather-epd` at commit `c78ad15e`.
 - Out-of-bounds read in `disableBuiltinLED()` on boards with an addressable RGB
   LED, which could freeze the flash and PSRAM pins.
 
+- Out-of-bounds writes in `drawOutlookGraph()`: the coordinate vectors reserved memory
+  but had size zero. Found with the simulator, confirmed with AddressSanitizer. The
+  dashboard image is unchanged.
+
 ### Changed
 
 - Battery monitoring is disabled on the new board only.
@@ -51,8 +55,6 @@ changes.
 
 ### Known issues
 
-- Upstream `drawOutlookGraph()` writes to vectors without setting their size. No visible
-  effect, found with the simulator, not corrected yet.
 - Only the bare board has been tested, with the diagnostics (see
   [HARDWARE.md](HARDWARE.md)). The ClimaInk firmware has not run on it yet.
 - ESP32-S3 supports 2.4 GHz Wi-Fi only. This is a hardware limit.

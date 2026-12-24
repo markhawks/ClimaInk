@@ -1522,8 +1522,8 @@ void drawOutlookGraph(const owm_hourly_t *hourly, const owm_daily_t *daily,
                      / static_cast<float>(tempBoundMax - tempBoundMin);
   std::vector<int> x_t;
   std::vector<int> y_t;
-  x_t.reserve(HOURLY_GRAPH_MAX);
-  y_t.reserve(HOURLY_GRAPH_MAX);
+  x_t.resize(HOURLY_GRAPH_MAX);
+  y_t.resize(HOURLY_GRAPH_MAX);
     for (int i = 0; i < HOURLY_GRAPH_MAX; ++i)
   {
     y_t[i] = kelvin_to_plot_y(hourly[i].temp, tempBoundMin, yPxPerUnit, yPos1);
