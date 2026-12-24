@@ -123,7 +123,10 @@ $(OBJ) $(VIEWER) $(PROGRAMS): build/ready
 build/fw_%.o: $(FIRMWARE)/src/%.cpp
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 # These functions run on the board together with a TLS connection, with a stack of 8 KB.
+# Not with the memory checks, which make the local data much larger.
+ifndef SANITIZE
 build/fw_weather.o build/fw_open_meteo.o: override EXTRA += -Werror=frame-larger-than=4096
+endif
 build/core_%.o: $(CORE)/%.cpp
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 build/stdlib_noniso.o: $(CORE)/stdlib_noniso.c
