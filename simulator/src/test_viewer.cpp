@@ -49,6 +49,15 @@ int main(int argc, char **argv)
   CHECK(viewer.screens().size() == 4 && viewer.screen() == 0);
   const Uc8179::Image dashboard = viewer.image();
   CHECK(dashboard != classic);
+  viewer.toggleLabels();
+  CHECK(viewer.labels() && viewer.image() != dashboard);
+  viewer.selectLayout(Layout::Classic);
+  CHECK(viewer.image() == classic);
+  viewer.toggleLabels();
+  CHECK(viewer.labels() && viewer.image() == classic);
+  viewer.selectLayout(Layout::ClimaInk);
+  viewer.toggleLabels();
+  CHECK(!viewer.labels() && viewer.image() == dashboard);
   viewer.step(-1);
   CHECK(viewer.screen() == 3 && viewer.image() != dashboard);
   viewer.step(1);

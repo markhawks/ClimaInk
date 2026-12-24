@@ -52,10 +52,31 @@ display is not in standby.
 
 ### Dashboard
 
-**Provisional first graphic version, not approved yet.** The simulator draws it with invented
-data. It is not in the firmware.
+**Revision 3, provisional, not approved yet.** The simulator draws it with invented data. It
+is not in the firmware.
 
 ![ClimaInk Dashboard](../simulator/expected/climaink/normal.png)
+
+**Icons first.** By default the Dashboard shows icons and values, without names. The setting
+*Show descriptive labels* restores them:
+
+| | Off, default | On |
+|---|---|---|
+| Outdoor and indoor | Tree and house | Also the names |
+| Sunrise, sunset, wind, pressure, air quality | Icons | Also the names |
+| Graph | Full names in the legend | "Next 12 hours" and a shorter legend |
+
+Units, wind direction, pressure trend, air quality level and scale, comfort, feels like and
+every message about old or missing data are information, not labels: they are always visible.
+The images with the names are in
+[simulator/expected/climaink-labels/](../simulator/expected/climaink-labels/).
+
+The two modes differ only in `descriptiveLabels`, in the `Settings` structure that the
+renderer receives. The future web server only has to save that value in NVS and pass it to
+the renderer. The choice is independent of language, units and air quality scale.
+
+The outdoor icon is a tree because a sun or a cloud would look like the weather. The project
+icons have no tree, so it is drawn by the code.
 
 All the cases, such as offline sensors and old forecasts, are in
 [simulator/expected/climaink/](../simulator/expected/climaink/). Those images are only a
@@ -66,25 +87,119 @@ the drawing surface as parameters, to be moved to the firmware later.
 
 | Element | Source | Notes |
 |---|---|---|
-| Current weather icon | Forecast service | Original icons |
-| Outdoor temperature and humidity | Outdoor station | Measured value, never silently replaced, see below |
-| Indoor temperature and humidity | BME280 | Measured value |
-| Pressure and trend | BME280 | The upstream dashboard shows the pressure of the weather service. The local value must be corrected for altitude to be comparable |
-| 12-hour graph | Forecast service | Temperature and precipitation |
+| Product name, location, date | Settings, NTP | "ClimaInk" is separate from the configured location. Without one: "Location not set" |
+| Current weather icon | Forecast service | Original icon, reduced by 15% while drawing |
+| Outdoor temperature and humidity | Outdoor station | One group: humidity is below the unit of the temperature. Measured value, never silently replaced, see below |
+| Feels like | Forecast service | Marked "(forecast)": it is an estimate of the service, not a measurement |
+| Indoor temperature and humidity | BME280 | As above |
+| Indoor comfort | Calculated from the BME280 values | Provisional limits, see below |
+| Pressure and trend | BME280 | See below |
+| 12-hour graph | Forecast service | Temperature, humidity, precipitation probability, see below |
 | Five-day forecast | Forecast service | Icon, maximum, minimum, precipitation |
 | Sunrise, sunset, wind | Forecast service | |
-| Air quality | Air pollution service | Provisional: European scale, independent of the language. British English would select the British one. **Decision open** |
-| Frost warning | ClimaInk calculation, M5 | The simulator uses a preview: lowest forecast temperature of the next 24 hours, if 0 °C or less. Without warnings the area says so |
+| Air quality | Air pollution service | EAQI by default, see below |
+| Frost warning | ClimaInk calculation, M5 | Full width, 21 pixels high. The simulator uses a preview: lowest forecast temperature of the next 24 hours, if 0 °C or less. Without warnings the area says so |
 | Official alerts | Forecast service | Next to the frost warning, in the language of the service. Only the first one, with the total number |
+| Last update | Display | Time in the status bar, date at the top |
 
-If the outdoor station is offline, its temperature is `--` and the forecast one is next to it,
-with the label "Forecast": measured and estimated values are never confused (*proposal*).
+If the outdoor station is offline, its values are `--` and the forecast temperature is in the
+line below, with the label "Forecast": measured and estimated values are never confused
+(*proposal*).
 
 With an old forecast, the icon, the wind and the graph start from the current hour, not from
 the hour of the download.
 
+#### Indoor comfort
+
+A word below the indoor temperature. The first true condition decides:
+
+| Word | Condition, on the unrounded values |
+|---|---|
+| Cold | Below 18 °C |
+| Hot | Above 26 °C |
+| Dry | Humidity below 30% |
+| Humid | Humidity above 60% |
+| Comfortable | All the other cases |
+
+These limits are **provisional** and chosen for this project: they are a simple indication,
+not a comfort standard or health advice. They do not consider season, clothing or air speed.
+In the future they should be configurable, with a small margin that stops the word from
+changing at every reading near a limit. Without both values, or with the sensor offline, the
+Dashboard shows "Comfort not available".
+
+#### Pressure trend
+
+The real trend **must be calculated from the history of the local sensor**, never from the
+weather service. In the simulator it is only a value written in the scenario. In the firmware:
+
+- compare readings of the same BME280, for example over 3 hours (*proposal*);
+- show "Trend unknown" until the history is long enough, after a restart or with gaps;
+- use the same altitude correction for all the readings.
+
+The upstream dashboard shows the pressure of the weather service. The local value must be
+corrected for altitude to be comparable with it.
+
+#### 12-hour graph
+
+| Quantity | Drawing | Scale |
+|---|---|---|
+| Temperature | Thick continuous line | Left, dynamic |
+| Forecast humidity | Thin dashed line | Right, 0-100% |
+| Precipitation probability | Dotted area for each hour | Right, 0-100% |
+
+- The temperature scale follows the data in regular steps, also below zero. When 0° is
+  inside the graph its line is continuous.
+- Missing humidity gives no line, and the legend shows "Humidity --".
+- The upstream parser turns a missing field into 0. ClimaInk treats 0% humidity and 0 K as
+  missing. A missing precipitation probability cannot be told apart from a real 0%: the
+  firmware parser must be extended for this.
+
+#### Air quality index
+
+The default is the **European Air Quality Index (EAQI)** of the European Environment Agency.
+The scale is a setting of its own, `AirScale`, independent of language and units, ready to be
+selected from the web server. The screen always shows the name of the scale.
+
+Three different indices are easy to confuse:
+
+| Index | Values | Use in ClimaInk |
+|---|---|---|
+| EAQI, European Environment Agency | 6 levels, from Good to Extremely poor | Default, calculated by ClimaInk |
+| CAQI, in the upstream library and in the ["Europe" table of OpenWeatherMap](https://openweathermap.org/api/air-pollution-index-levels) | 0 to over 100, 5 levels | Second scale already prepared, always named CAQI. Classic uses the scale of its language |
+| `main.aqi` of OpenWeatherMap | 1 to 5 | Not used |
+
+EAQI limits, hourly concentrations in µg/m³. The worst pollutant decides the level:
+
+| Level | PM2.5 | PM10 | NO2 | O3 | SO2 |
+|---|---|---|---|---|---|
+| 1 Good | 0-5 | 0-15 | 0-10 | 0-60 | 0-20 |
+| 2 Fair | 6-15 | 16-45 | 11-25 | 61-100 | 21-40 |
+| 3 Moderate | 16-50 | 46-120 | 26-60 | 101-120 | 41-125 |
+| 4 Poor | 51-90 | 121-195 | 61-100 | 121-160 | 126-190 |
+| 5 Very poor | 91-140 | 196-270 | 101-150 | 161-180 | 191-275 |
+| 6 Extremely poor | over 140 | over 270 | over 150 | over 180 | over 275 |
+
+**Source, 2026-12-24:** [AQI Hub](https://aqihub.info/indices/eu), which reports the current
+hourly method of the agency. The [official page](https://airindex.eea.europa.eu/AQI/index.html)
+was not reachable that day. A search extract of it confirmed all the PM2.5, PM10 and O3
+limits, but only the first and the last limit of NO2 and SO2. **Check the official table before
+using it in the firmware.** The "1/6" number is a ClimaInk notation for the level.
+
+**Compatibility of the provider.** The
+[Air Pollution API](https://openweathermap.org/api/air-pollution) of OpenWeatherMap provides
+the five pollutants, every hour and in µg/m³: units and period are those required. The
+firmware already downloads them. Limits of the result:
+
+- The concentrations are for the coordinates, not readings of an official station. The result
+  can differ from the map of the agency: it is an EAQI calculated by ClimaInk.
+- Values between two bands, such as 5.4, belong to the worse one. This is a ClimaInk choice.
+- If PM2.5, PM10 or NO2 is missing, the index is not available, because it could look better
+  than it is. A missing O3 or SO2 cannot be told apart from a real zero with the current
+  parser, to be extended in the firmware.
+
 **Texts.** Each text uses the largest font that fits its space. A test draws every scenario
-in metric and imperial units and fails if a text is shortened, leaves the screen or is less
+in metric and imperial units, with both air quality scales, with and without
+descriptive labels, and fails if a text is shortened, leaves the screen or is less
 than 2 pixels from another element. The text of an official alert is free: if it is too long
 even for the smallest font, it ends with "...".
 
@@ -99,7 +214,19 @@ even for the smallest font, it ends with "...".
 | ESP-NOW link | Good, fair, weak, offline | Outdoor station, M2 |
 | Outdoor battery | Percentage, unknown | Outdoor station with battery |
 
-An unknown value is shown as unknown, never as zero or empty.
+The bar uses compact icons. A word is added only where the icon is not enough:
+
+| Indicator | Drawing |
+|---|---|
+| Power source | Plug and "USB", crossed plug and "No USB", "USB ?" if unknown |
+| Indoor battery | "In" and percentage. A bolt while charging, "full" when complete, "?" if the charging state is unknown |
+| Wi-Fi | Arcs for the signal, with "weak", "offline" or "off" when needed |
+| ESP-NOW link | Four bars, empty with "offline" |
+| Outdoor battery | "Out" and percentage |
+| Last update | "Updated" and time, `--:--` if the time is unknown |
+| Screen | Number and total, such as `1/4` |
+
+An unknown value is shown as `--` or `?`, never as zero or empty.
 
 **ESP-NOW quality.** In the installed ESP-IDF 4.4.7 the ESP-NOW receive function provides
 sender, data and length, but not the signal strength. Options:
@@ -137,7 +264,7 @@ when there is nothing to show, for example at the first start.
 
 - The display changes only when a visible value changes, at most every 5 minutes with
   presence. In power saving, at most every 15.
-- "Updated" is the date and time of the last display update. **It never causes a refresh by
+- "Updated" is the time of the last display update, and the date at the top is its date. **It never causes a refresh by
   itself**, otherwise it would be a clock again.
 - When a value has been verified but has not changed, the time on the screen stays the old
   one. This is correct and is not a sign of old data, which has its own indication.
@@ -258,6 +385,8 @@ Saved in NVS and changed from the web server.
 | Language | British English |
 | Date format | Day, month, year (*proposal*) |
 | Units | Metric |
+| Air quality scale | EAQI |
+| Show descriptive labels | No |
 | Time format | 24 hours |
 | City, province, region, country, coordinates | Not configured |
 | Time zone | UTC until configured (*proposal*) |
@@ -267,7 +396,7 @@ After a change the display is redrawn once.
 
 ## Development in the simulator
 
-The screens will be browsed in the [Live Display Simulator](LIVE_SIMULATOR.md), planned.
+The screens can be browsed in the [Live Display Simulator](LIVE_SIMULATOR.md).
 
 The simulator can validate the new screens before the display arrives. *Proposal*, each step
 to be authorized:
@@ -283,10 +412,11 @@ English ones.
 
 ## Decisions needed
 
-1. Approval of the provisional Dashboard drawn in the simulator.
-2. Air quality scale: European, used now, or British, as in the original British English file.
+1. Approval of revision 3 of the Dashboard drawn in the simulator.
+2. Final limits of the indoor comfort, provisional now.
 3. Limits for old and offline data.
 4. ESP-NOW quality from received messages.
 5. Screens hidden until their data exists.
-6. The earlier requirements included a screen for indoor comfort, which is not among the
-   four. Proposed: include it in the Dashboard with a comfort indication.
+
+Decided on 2026-12-24: EAQI as the default air quality scale; indoor comfort as an indication
+in the Dashboard, not as a separate screen.

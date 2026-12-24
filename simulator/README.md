@@ -36,6 +36,7 @@ From Visual Studio Code: *Terminal > Run Task > ClimaInk: Live Display Simulator
 | Left, Right, `1` to `4` | Change screen |
 | Up, Down | Change scenario |
 | `L` | Classic or ClimaInk layout |
+| `D` | ClimaInk descriptive labels, on or off |
 | `R`, `P` | Virtual refresh, full or partial |
 | `S` | Save the screen as PNG in `out/` |
 | `+`, `-`, `0` | Zoom, fit to window |
@@ -53,6 +54,7 @@ placeholders for the other three screens.
 cd simulator
 make run SCENARIO=frost   # one Classic scenario and its ClimaInk version, in out/
 make test                 # all the scenarios
+./build/climaink-sim --climaink --labels --imperial scenarios/frost.json build/weather out
 make update               # replace the approved images
 ```
 
@@ -85,10 +87,11 @@ If an image is different, `out/diff/` shows the different pixels in black.
 | `forecast_unauthorized`, `forecast_timeout`, `air_unavailable` | Errors of the weather services |
 | `stale_forecast` | Forecast 8 hours old |
 | `misuse_lost_image`, `misuse_left_on` | Deliberate mistakes, which the simulator must report |
-| `mild`, `outdoor_old`, `outdoor_offline`, `on_battery`, `hardware_unknown`, `long_texts` | Only for ClimaInk: `layouts` in the file |
+| `mild`, `outdoor_old`, `outdoor_offline`, `on_battery`, `hardware_unknown`, `long_texts`, `partial_data` | Only for ClimaInk: `layouts` in the file |
 
 Every scenario is also drawn with the ClimaInk Dashboard and compared with
-`expected/climaink/`, provisional images not approved yet. The optional `climaink` object contains the simulated values of hardware
+`expected/climaink/` and, with descriptive labels, `expected/climaink-labels/`: provisional
+images not approved yet. The optional `climaink` object contains the simulated values of hardware
 that does not exist yet. Another test checks that no text or icon overlaps or is shortened.
 
 `scenarios/make_weather.py` generates the weather data: invented values, a fixed date and no

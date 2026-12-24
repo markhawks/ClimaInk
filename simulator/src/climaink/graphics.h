@@ -47,11 +47,17 @@ public:
   void icon(int x, int y, const uint8_t *bitmap, int size, const char *name,
             uint16_t color = BLACK, bool clear = false);
 
+  // Smaller copy of an icon: a pixel is drawn if at least half of its area is.
+  void scaledIcon(int x, int y, const uint8_t *bitmap, int size, int newSize,
+                  const char *name);
+
+  // Records an element drawn directly on the surface.
+  void mark(int x, int y, int w, int h, const String &name);
+
   Adafruit_GFX &surface;
   bool truncated = false;
 
 private:
-  void add(int x, int y, int w, int h, const String &name);
   std::vector<Box> *record;
 };
 

@@ -205,6 +205,7 @@ private:
     case SDLK_L: viewer.selectLayout(viewer.layout() == Layout::Classic
                                               ? Layout::ClimaInk
                                               : Layout::Classic); break;
+    case SDLK_D: viewer.toggleLabels(); break;
     case SDLK_R: viewer.refresh(false); break;
     case SDLK_P: viewer.refresh(true); break;
     case SDLK_S: viewer.exportPng(); break;
@@ -307,6 +308,9 @@ private:
     x += 18 * s;
     tool(104, "Full screen", SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN,
          [this] { toggleFullscreen(); });
+    const bool climaInk = viewer.layout() == Layout::ClimaInk;
+    add(x, y, 76 * s, 28 * s, "Labels", climaInk && viewer.labels(),
+        [this] { viewer.toggleLabels(); }, climaInk);
 
     y = (TOP + 26) * s;
     const int count = std::max(1, int(viewer.scenarios().size()));

@@ -37,7 +37,15 @@ DATASETS = {
                  (11, 22)],
         "alerts": [],
     },
+    # Fields missing from the answer of the weather service.
+    "partial": {
+        "offset": 0, "feels_like": 0, "peak_pop": 0.85, "rain_code": 500, "partial": True,
+        "codes": [801, 500, 803, 600, 741, 800, 801, 803],
+        "days": [(-1, 9), (2, 7), (0, 6), (-3, 2), (-4, 3), (-5, 5), (-2, 7), (1, 8)],
+        "alerts": [],
+    },
     "hot": {
+        "air": {"pm2_5": 160, "pm10": 300},
         "offset": 38, "feels_like": 3, "peak_pop": 0.95, "rain_code": 500,
         "codes": [800, 500, 800, 500, 500, 800, 801, 803],
         "days": [(29, 45), (28, 44), (30, 46), (29, 43), (27, 42), (30, 45), (29, 44),
@@ -68,10 +76,14 @@ def hour(i, data):
     pop = round(data["peak_pop"] * math.exp(-((i - 13) / 5) ** 2), 2)
     code = data["rain_code"] if pop > 0.4 else 803 if pop > 0.1 else 801
     temp = temperature(t, data)
-    return {"dt": ts(t), "temp": temp, "feels_like": temp - 2, "pressure": 1018,
-            "humidity": 70, "dew_point": 0, "clouds": 40, "uvi": 0.5,
+    result = {"dt": ts(t), "temp": temp, "feels_like": temp - 2, "pressure": 1018,
+            "humidity": round(92 - 2.6 * (temp - data["offset"])), "dew_point": 0,
+            "clouds": 40, "uvi": 0.5,
             "visibility": 10000, "wind_speed": 3.5, "wind_gust": 7, "wind_deg": 320,
             "pop": pop, "weather": weather(code, not 8 <= t.hour < 17)}
+    if data.get("partial"):
+        del result["humidity"], result["feels_like"]
+    return result
 
 
 def day(i, data):
@@ -98,7 +110,7 @@ def day(i, data):
 def onecall(data):
     today = day(0, data)
     temp = 4.4 + data["offset"]
-    return {
+    result = {
         "lat": 0, "lon": 0, "timezone": "Europe/Rome", "timezone_offset": 3600,
         "current": {"dt": ts(NOW), "sunrise": today["sunrise"],
                     "sunset": today["sunset"], "temp": temp,
@@ -111,6 +123,9 @@ def onecall(data):
         "alerts": [{"event": event, "start": ts(NOW), "end": ts(NOW + timedelta(hours=20)),
                     "tags": [tag]} for event, tag in data["alerts"]],
     }
+    if data.get("partial"):
+        del result["current"]["feels_like"]
+    return result
 
 
 def to_kelvin(value, key=""):
@@ -125,11 +140,16 @@ def to_kelvin(value, key=""):
     return value
 
 
-def air_pollution():
-    return {"coord": {"lat": 0, "lon": 0}, "list": [
+def air_pollution(data):
+    result = {"coord": {"lat": 0, "lon": 0}, "list": [
         {"dt": ts(NOW - timedelta(hours=23 - i)), "main": {"aqi": 2},
          "components": {"co": 250, "no": 1, "no2": 18, "o3": 45, "so2": 2, "pm2_5": 11,
                         "pm10": 17, "nh3": 1}} for i in range(24)]}
+    for hour in result["list"]:
+        hour["components"].update(data.get("air", {}))
+        if data.get("partial"):
+            del hour["components"]["pm2_5"]
+    return result
 
 
 def main():
@@ -137,7 +157,7 @@ def main():
         target = Path(sys.argv[1]) / name
         target.mkdir(parents=True, exist_ok=True)
         (target / "onecall.json").write_text(json.dumps(to_kelvin(onecall(data))))
-        (target / "air_pollution.json").write_text(json.dumps(air_pollution()))
+        (target / "air_pollution.json").write_text(json.dumps(air_pollution(data)))
 
 
 if __name__ == "__main__":

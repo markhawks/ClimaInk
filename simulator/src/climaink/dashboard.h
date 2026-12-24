@@ -4,6 +4,7 @@
 // It only draws the data it receives: no measurements, no downloads, no global display.
 #pragma once
 #include <cmath>
+#include "air_quality.h"
 #include "api_response.h"
 #include "graphics.h"
 #include "texts.h"
@@ -12,7 +13,18 @@ namespace climaink
 {
 
 enum class Units { Metric, Imperial };
+
+// Choices of the user, each independent of the others. In the future from the web server.
+struct Settings
+{
+  Units units = Units::Metric;
+  AirScale airScale = AirScale::Eaqi;
+  // Names next to the icons and title of the graph. Without them, icons and values only.
+  bool descriptiveLabels = false;
+};
+
 enum class Freshness { Current, Old, Offline };
+enum class Comfort { Unknown, Comfortable, Dry, Humid, Cold, Hot };
 enum class Trend { Unknown, Rising, Steady, Falling };
 enum class Power { Unknown, Usb, Battery };
 enum class Charge { Unknown, Charging, Charged, Discharging };
@@ -26,10 +38,12 @@ Freshness sensorFreshness(int64_t age, int64_t interval);
 Freshness forecastFreshness(int64_t age, int64_t interval);
 Freshness airFreshness(int64_t age, int64_t interval);
 
+Comfort comfortOf(float temperature, float humidity); // Celsius, %
+
 // Values are always metric: conversions happen only when drawing.
 struct DashboardData
 {
-  String city;
+  String place; // chosen by the user, empty = not configured
   int64_t now = 0; // date and time of this update, 0 = unknown
 
   struct Climate
@@ -66,6 +80,7 @@ struct DashboardData
   int screen = 1, screens = 1;
 };
 
-void drawDashboard(Graphics &g, const DashboardData &data, const Texts &texts, Units units);
+void drawDashboard(Graphics &g, const DashboardData &data, const Texts &texts,
+                   const Settings &settings);
 
 }

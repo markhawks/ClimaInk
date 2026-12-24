@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Layout checks of the ClimaInk Dashboard, for all the scenarios and both unit systems: no
+// Checks of the ClimaInk Dashboard, for all the scenarios, units, scales and labels: no
 // text or icon touches another, leaves the screen or is shortened.
 //
 //   climaink-dashboard-test <simulator directory>
@@ -19,13 +19,14 @@ static void fail(const std::string &where, const String &what)
   ++failures;
 }
 
-static void checkLayout(const DashboardData &data, Units units, const std::string &where)
+static void checkLayout(const DashboardData &data, const Settings &settings,
+                        const std::string &where)
 {
   GFXcanvas1 canvas(800, 480);
   canvas.fillScreen(WHITE);
   std::vector<Box> boxes;
   Graphics graphics(canvas, &boxes);
-  drawDashboard(graphics, data, textsEnGB(), units);
+  drawDashboard(graphics, data, textsEnGB(), settings);
   if (graphics.truncated) fail(where, "a text is shortened");
   if (boxes.size() < 20) fail(where, "too few elements");
   for (size_t i = 0; i < boxes.size(); ++i)
@@ -60,6 +61,17 @@ int main(int argc, char **argv)
       airFreshness(24 * 3600, 1800) != Freshness::Offline)
     fail("limits", "old or offline data");
 
+  // Limits of each band, inclusive, and the worst pollutant.
+  if (eaqiLevel(5, 15, 10, 60, 20) != 0 || eaqiLevel(5.4, 1, 1, 0, 0) != 1 ||
+      eaqiLevel(15, 45, 25, 100, 40) != 1 || eaqiLevel(50, 120, 60, 120, 125) != 2 ||
+      eaqiLevel(90, 195, 100, 160, 190) != 3 || eaqiLevel(140, 270, 150, 180, 275) != 4 ||
+      eaqiLevel(1, 1, 1, 181, 0) != 5 || eaqiLevel(1, 1, 61, 0, 0) != 3)
+    fail("EAQI", "wrong level");
+  if (comfortOf(20.6, 48) != Comfort::Comfortable || comfortOf(17.9, 80) != Comfort::Cold ||
+      comfortOf(26.1, 20) != Comfort::Hot || comfortOf(21, 29) != Comfort::Dry ||
+      comfortOf(21, 61) != Comfort::Humid || comfortOf(21, NAN) != Comfort::Unknown)
+    fail("comfort", "wrong level");
+
   const std::string directory = argv[1];
   int layouts = 0;
   for (const auto &entry : std::filesystem::directory_iterator(directory + "/scenarios"))
@@ -75,10 +87,25 @@ int main(int argc, char **argv)
     data.screens = 4;
     for (const Units units : {Units::Metric, Units::Imperial})
     {
-      checkLayout(data, units,
-                  scenario.name + (units == Units::Metric ? ", metric" : ", imperial"));
-      ++layouts;
+      for (const AirScale scale : {AirScale::Eaqi, AirScale::Caqi})
+      {
+        for (const bool labels : {false, true})
+        {
+          checkLayout(data, {units, scale, labels},
+                      scenario.name + (units == Units::Metric ? ", metric" : ", imperial") +
+                          (labels ? ", labels" : ""));
+          ++layouts;
+        }
+      }
     }
+    // Longest date, with the place of this scenario.
+    data.now = 1790755200; // Wednesday 30 September 2026
+    data.forecastState = Freshness::Offline;
+    data.forecastProblem = "Forecast too old";
+    checkLayout(data, {}, scenario.name + ", long date");
+    ++layouts;
+    if (scenario.name == "partial_data" && airQuality(*data.air, AirScale::Eaqi).available)
+      fail(scenario.name, "index calculated without PM2.5");
   }
   printf("dashboard tests: %d layouts, %d failed\n", layouts, failures);
   return failures ? 1 : 0;

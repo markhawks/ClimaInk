@@ -26,8 +26,11 @@ Based on upstream `lmarzen/esp32-weather-epd` at commit `c78ad15e`.
   languages, units and location. Not implemented.
 - [Live Display Simulator](LIVE_SIMULATOR.md), Standalone mode on Linux: SDL3 window with
   navigation, scenarios, zoom, full screen, PNG and virtual refresh counters.
-- Provisional first version of the ClimaInk Dashboard, not approved yet, in the simulator only: British English, metric
-  units, old and offline data marked. The other screens are placeholders.
+- Provisional ClimaInk Dashboard, revision 3, not approved yet, in the simulator only: British
+  English, metric units, old and offline data marked. Feels like, indoor comfort, forecast
+  humidity, European Air Quality Index (EAQI) and compact status bar. Icons without names,
+  which an option restores, also in the Live Display Simulator. The other screens are
+  placeholders.
 - Research documents: [e-paper refresh](research/EPAPER.md) and
   [display simulator](research/DISPLAY_SIMULATOR.md).
 - Requirements and design for power profiles, Wi-Fi modes, button, presence-aware

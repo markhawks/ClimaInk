@@ -9,13 +9,13 @@
     "humidity": 100
   },
   "climaink": {
-    "city": "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch",
     "outdoor": {
       "temperature": -23.8,
       "humidity": 100,
       "age_min": 29
     },
-    "battery": 100
+    "battery": 100,
+    "place": "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch"
   },
   "expect": {
     "refreshes": [

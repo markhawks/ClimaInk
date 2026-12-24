@@ -23,7 +23,7 @@ AQI    := $(FIRMWARE)/lib/pollutant-concentration-to-aqi
 # Real sources, compiled without changes. Links avoid spaces in the paths.
 FIRMWARE_SRC := renderer display_utils api_response locale _strftime conversions config
 CORE_SRC     := WString Print Stream
-CLIMAINK := build/climaink_data.o build/climaink/dashboard.o build/climaink/graphics.o \
+CLIMAINK := build/climaink_data.o build/climaink/air_quality.o build/climaink/dashboard.o build/climaink/graphics.o \
             build/climaink/texts_en_GB.o
 OBJ := $(FIRMWARE_SRC:%=build/fw_%.o) $(CORE_SRC:%=build/core_%.o) \
        build/stdlib_noniso.o build/aqi.o build/Adafruit_GFX.o \
@@ -58,7 +58,7 @@ run: all
 	mkdir -p out
 	./build/climaink-sim scenarios/$(SCENARIO).json build/weather out
 	mkdir -p out/climaink
-	./build/climaink-sim --layout ClimaInk scenarios/$(SCENARIO).json build/weather out/climaink
+	./build/climaink-sim --climaink scenarios/$(SCENARIO).json build/weather out/climaink
 
 # The window: make live, or make live SCENARIO=frost
 live: build/climaink-live build/weather/ready

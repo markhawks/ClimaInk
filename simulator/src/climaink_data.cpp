@@ -43,7 +43,7 @@ DashboardData dashboardData(const Scenario &scenario, bool changed)
   changed = changed && !partial.isNull();
 
   DashboardData data;
-  data.city = extra["city"] | CITY_STRING.c_str();
+  data.place = extra["place"] | "Demo Town (DT)";
 
   const owm_resp_onecall_t &forecast = scenarioForecast();
   const int64_t received = forecast.current.dt;
@@ -67,8 +67,9 @@ DashboardData dashboardData(const Scenario &scenario, bool changed)
     if (error != "air_pollution")
     {
       data.air = &scenarioAir();
-      data.airState = airFreshness(
-          data.now - data.air->dt[OWM_NUM_AIR_POLLUTION - 1], FORECAST_INTERVAL);
+      const int hour = lastAirHour(*data.air);
+      if (hour >= 0)
+        data.airState = airFreshness(data.now - data.air->dt[hour], FORECAST_INTERVAL);
     }
   }
 

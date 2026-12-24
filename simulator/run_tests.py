@@ -39,15 +39,15 @@ def compare(image, expected, diff, update):
     return [f"image: {result.stdout.strip()}, see {diff}"] if result.returncode else []
 
 
-def check_climaink(path, update):
+def check_climaink(path, update, folder, options):
     """The ClimaInk Dashboard: one refresh, no problems, approved image."""
-    out = OUT / "climaink"
-    result = simulate(path, out, ("--layout", "ClimaInk"))
+    out = OUT / folder
+    result = simulate(path, out, ("--climaink", *options))
     if result.returncode or not result.stdout.startswith("refresh fast "):
         return [f"exit code {result.returncode}\n{result.stdout}{result.stderr}"], ""
     image = path.stem + ".png"
-    return compare(out / image, EXPECTED / "climaink" / image,
-                   OUT / "diff/climaink" / image, update), result.stdout.split("(")[0].strip()
+    return compare(out / image, EXPECTED / folder / image,
+                   OUT / "diff" / folder / image, update), result.stdout.split("(")[0].strip()
 
 
 def check(path, update):
@@ -118,7 +118,10 @@ def main():
     failed = 0
     with ThreadPoolExecutor() as pool:
         jobs = [(p, "ok", pool.submit(check, p, update)) for p in current]
-        jobs += [(p, "ClimaInk", pool.submit(check_climaink, p, update)) for p in scenarios]
+        jobs += [(p, "ClimaInk", pool.submit(check_climaink, p, update, "climaink", ()))
+                 for p in scenarios]
+        jobs += [(p, "Labels", pool.submit(check_climaink, p, update, "climaink-labels",
+                                           ("--labels",))) for p in scenarios]
         jobs += [(p, "NOT RUN", pool.submit(check_future, p)) for p in future]
         for path, label, job in jobs:
             errors, note = job.result()
@@ -131,8 +134,9 @@ def main():
         if image.stem not in {p.stem for p in known}:
             print(f"FAILED   {image.name}: approved image without a scenario")
             failed += 1
-    print(f"\n{len(current)} Classic and {len(scenarios)} ClimaInk scenarios run, {len(future)} future scenarios valid but not "
-          f"run, {failed} failed")
+    print(f"\n{len(current)} Classic and {len(scenarios)} ClimaInk scenarios run, the second "
+          f"with and without labels, {len(future)} future scenarios valid but not run, "
+          f"{failed} failed")
     return 1 if failed else 0
 
 

@@ -1,5 +1,5 @@
 {
-  "description": "Power, battery, trend and Wi-Fi without data",
+  "description": "Power, battery, trend, Wi-Fi and location without data",
   "weather": "normal",
   "layouts": [
     "ClimaInk"
@@ -14,7 +14,8 @@
     "charge": "unknown",
     "outdoor_battery": -1,
     "trend": "unknown",
-    "wifi": "disabled"
+    "wifi": "disabled",
+    "place": ""
   },
   "expect": {
     "refreshes": [

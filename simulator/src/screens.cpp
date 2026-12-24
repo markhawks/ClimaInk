@@ -49,7 +49,8 @@ static void drawPlaceholder(const std::string &title, const std::string &positio
   } while (display.nextPage());
 }
 
-bool drawScreen(Layout layout, int screen, const Scenario &scenario)
+bool drawScreen(Layout layout, int screen, const Scenario &scenario,
+                const climaink::Settings &settings)
 {
   if (layout == Layout::Classic) return drawClassic(scenario, true);
   const auto &screens = screensOf(layout);
@@ -60,8 +61,7 @@ bool drawScreen(Layout layout, int screen, const Scenario &scenario)
     do
     {
       climaink::Graphics graphics(display);
-      climaink::drawDashboard(graphics, data, climaink::textsEnGB(),
-                              climaink::Units::Metric);
+      climaink::drawDashboard(graphics, data, climaink::textsEnGB(), settings);
     } while (display.nextPage());
     return true;
   }
@@ -71,11 +71,12 @@ bool drawScreen(Layout layout, int screen, const Scenario &scenario)
   return true;
 }
 
-bool playScreen(Layout layout, int screen, const Scenario &scenario, bool &leftOn)
+bool playScreen(Layout layout, int screen, const Scenario &scenario, bool &leftOn,
+                const climaink::Settings &settings)
 {
   if (layout == Layout::Classic) return playClassic(scenario, leftOn);
   initDisplay();
-  const bool drawn = drawScreen(layout, screen, scenario);
+  const bool drawn = drawScreen(layout, screen, scenario, settings);
   leftOn = controller.powered();
   return drawn;
 }

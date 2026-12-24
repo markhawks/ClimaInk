@@ -2,7 +2,8 @@
 // Draws a scenario with the firmware renderer and saves what the panel shows.
 // No window and no SDL: used by the tests and by the CI.
 //
-//   climaink-sim [--layout ClimaInk] <scenario.json> <weather directory> <output directory>
+//   climaink-sim [--climaink [--labels] [--imperial]] <scenario.json> <weather directory>
+//                <output directory>
 //   climaink-sim --compare <image.png> <expected.png> <differences.png>
 #include "config.h"
 #include "renderer.h"
@@ -13,17 +14,22 @@ int main(int argc, char **argv)
   if (argc == 5 && !strcmp(argv[1], "--compare"))
     return comparePng(argv[2], argv[3], argv[4]);
   Layout layout = Layout::Classic;
-  if (argc == 6 && !strcmp(argv[1], "--layout") &&
-      !strcmp(argv[2], layoutName(Layout::ClimaInk)))
+  climaink::Settings settings;
+  bool valid = true;
+  while (argc > 1 && argv[1][0] == '-')
   {
-    layout = Layout::ClimaInk;
-    argc -= 2;
-    argv += 2;
+    const std::string option = argv[1];
+    if (option == "--climaink") layout = Layout::ClimaInk;
+    else if (option == "--labels") settings.descriptiveLabels = true;
+    else if (option == "--imperial") settings.units = climaink::Units::Imperial;
+    else valid = false;
+    --argc;
+    ++argv;
   }
-  if (argc != 4)
+  if (!valid || argc != 4)
   {
-    fprintf(stderr, "Usage: climaink-sim [--layout ClimaInk] <scenario.json> <weather dir> "
-                    "<output dir>\n");
+    fprintf(stderr, "Usage: climaink-sim [--climaink [--labels] [--imperial]] "
+                    "<scenario.json> <weather dir> <output dir>\n");
     return 2;
   }
 
@@ -32,7 +38,7 @@ int main(int argc, char **argv)
 
   Scenario scenario;
   bool leftOn = false;
-  if (!loadScenario(argv[1], argv[2], scenario) || !playScreen(layout, 0, scenario, leftOn))
+  if (!loadScenario(argv[1], argv[2], scenario) || !playScreen(layout, 0, scenario, leftOn, settings))
     return 2;
   const bool saved = savePng(std::string(argv[3]) + "/" + scenario.name + ".png",
                              controller.panel());

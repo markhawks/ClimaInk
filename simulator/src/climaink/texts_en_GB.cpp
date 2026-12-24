@@ -29,27 +29,37 @@ const Texts &textsEnGB()
   static const Texts texts = [] {
     Texts t{};
     t.days = enGB::LC_ABDAY;
-    t.months = enGB::LC_ABMON;
+    t.fullDays = enGB::LC_DAY;
+    t.fullMonths = enGB::LC_MON;
     t.compass = enGB::COMPASS_POINT_NOTATION;
-    t.european = enGB::EUROPEAN_UNION_CAQI_TXT;
+    t.caqi = enGB::EUROPEAN_UNION_CAQI_TXT;
     t.sunrise = enGB::TXT_SUNRISE;
     t.sunset = enGB::TXT_SUNSET;
     t.wind = enGB::TXT_WIND;
     t.humidity = enGB::TXT_HUMIDITY;
     t.pressure = enGB::TXT_PRESSURE;
-    t.airPollution = enGB::TXT_AIR_POLLUTION;
-    t.wifiExcellent = enGB::TXT_WIFI_EXCELLENT;
-    t.wifiGood = enGB::TXT_WIFI_GOOD;
-    t.wifiFair = enGB::TXT_WIFI_FAIR;
-    t.wifiWeak = enGB::TXT_WIFI_WEAK;
+    t.airQuality = enGB::TXT_AIR_QUALITY;
+    t.feelsLike = enGB::TXT_FEELS_LIKE;
 
+    // Names used by the European Environment Agency.
+    static const char *const EAQI[6] = {"Good", "Fair", "Moderate",
+                                        "Poor", "Very poor", "Extremely poor"};
+    t.eaqi = EAQI;
     t.updated = "Updated";
+    t.placeUnknown = "Location not set";
+    t.comfortable = "Comfortable";
+    t.dry = "Dry";
+    t.humid = "Humid";
+    t.cold = "Cold";
+    t.hot = "Hot";
+    t.comfortUnknown = "Comfort not available";
     t.timeUnknown = "Time not synchronised";
     t.outdoor = "Outdoor";
     t.indoor = "Indoor";
     t.old = "old";
     t.offline = "Sensor offline";
     t.forecast = "Forecast";
+    t.fromForecast = "forecast";
     t.frostWarning = "Frost warning";
     t.expected = "expected";
     t.noWarnings = "No weather warnings";
@@ -60,20 +70,18 @@ const Texts &textsEnGB()
     t.trendUnknown = "Trend unknown";
     t.next12Hours = "Next 12 hours";
     t.temperature = "Temperature";
+    t.temperatureShort = "Temp.";
     t.precipitation = "Precipitation";
+    t.precipitationShort = "Precip.";
     t.forecastUnavailable = "Forecast not available";
     t.notAvailable = "Not available";
-    t.usb = "USB power";
-    t.battery = "On battery";
-    t.powerUnknown = "Power unknown";
-    t.charging = "Charging";
-    t.charged = "Charged";
-    t.unknown = "Unknown";
-    t.wifiDisconnected = "Disconnected";
-    t.wifiDisabled = "Disabled";
-    t.linkGood = "Good";
-    t.linkFair = "Fair";
-    t.linkWeak = "Weak";
+    t.noUsb = "No USB";
+    t.in = "In";
+    t.out = "Out";
+    t.charged = "full";
+    t.off = "off";
+    t.offlineWord = "offline";
+    t.weak = "weak"; // the icon alone is just a dot
     return t;
   }();
   return texts;

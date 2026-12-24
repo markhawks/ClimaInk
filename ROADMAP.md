@@ -77,7 +77,7 @@ Development tool, to be authorized separately:
 - [ ] Simulator: presence and battery events, together with their modules
 - [x] Live Display Simulator, Standalone mode on Linux: SDL window with navigation, zoom,
       full screen, virtual refresh and PNG export ([requirements](docs/LIVE_SIMULATOR.md))
-- [ ] ClimaInk Dashboard in the simulator: provisional first version drawn and tested, visual
+- [ ] ClimaInk Dashboard in the simulator: provisional revision 3 drawn and tested, visual
       approval pending
 - [ ] Live Display Simulator on Windows and macOS
 - [ ] Hardware Live mode with a Developer firmware, after M1 and with `DisplayScheduler`

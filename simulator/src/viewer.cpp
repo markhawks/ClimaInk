@@ -84,6 +84,18 @@ void Viewer::selectLayout(Layout layout)
   if (changed) text += ". The previous scenario is only for ClimaInk";
 }
 
+void Viewer::toggleLabels()
+{
+  if (currentLayout == Layout::Classic)
+  {
+    text = "Descriptive labels are an option of the ClimaInk layout";
+    return;
+  }
+  settings.descriptiveLabels = !settings.descriptiveLabels;
+  if (redraw())
+    text = std::string("Descriptive labels: ") + (settings.descriptiveLabels ? "on" : "off");
+}
+
 void Viewer::step(int direction)
 {
   const int count = screens().size();
@@ -114,7 +126,7 @@ bool Viewer::redraw()
 {
   controller = Uc8179();
   bool leftOn = false;
-  if (!playScreen(currentLayout, currentScreen, loaded, leftOn))
+  if (!playScreen(currentLayout, currentScreen, loaded, leftOn, settings))
   {
     text = "Cannot draw this scenario";
     return false;
@@ -143,7 +155,7 @@ void Viewer::refresh(bool partial)
   {
     initDisplay();
   }
-  drawScreen(currentLayout, currentScreen, loaded);
+  drawScreen(currentLayout, currentScreen, loaded, settings);
   if (controller.powered()) display.powerOff();
   virtualPanel = controller;
   started = true;
@@ -177,6 +189,7 @@ std::string Viewer::exportPng()
 {
   std::string name = std::string(layoutName(currentLayout)) + "_" +
                      screens()[currentScreen].name + "_" + names[currentScenario];
+  if (currentLayout == Layout::ClimaInk && labels()) name += "_labels";
   for (char &c : name) c = c == ' ' ? '-' : tolower(c);
   char stamp[32];
   const time_t now = time(nullptr);

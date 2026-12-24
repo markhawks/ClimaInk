@@ -20,6 +20,7 @@ public:
   bool selectScenario(const std::string &name);
   void stepScenario(int step);
   void selectLayout(Layout layout);
+  void toggleLabels();       // descriptive labels, only for ClimaInk
   void step(int direction);  // cyclic
   void goTo(int screen);     // from 0
   void refresh(bool partial);
@@ -31,6 +32,7 @@ public:
   int count(Uc8179::Refresh type) const;
   int partialInARow() const;
 
+  bool labels() const { return settings.descriptiveLabels; }
   Layout layout() const { return currentLayout; }
   int screen() const { return currentScreen; }
   const std::vector<Screen> &screens() const { return screensOf(currentLayout); }
@@ -55,6 +57,7 @@ private:
   Uc8179 virtualPanel;
   bool started = false; // the virtual panel had its first full refresh
   Layout currentLayout = Layout::Classic;
+  climaink::Settings settings; // not saved: the window always starts from the defaults
   int currentScreen = 0;
   int currentScenario = -1;
   std::string text;

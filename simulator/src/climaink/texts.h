@@ -9,24 +9,25 @@ namespace climaink
 struct Texts
 {
   // From the original locale files.
-  const char *const *days;     // abbreviated, from Sunday
-  const char *const *months;   // abbreviated
-  const char *const *compass;  // 32 points
-  const char *const *european; // European air quality, 5 levels
-  const char *sunrise, *sunset, *wind, *humidity, *pressure, *airPollution;
-  const char *wifiExcellent, *wifiGood, *wifiFair, *wifiWeak;
+  const char *const *days;       // abbreviated, from Sunday
+  const char *const *fullDays;
+  const char *const *fullMonths;
+  const char *const *compass;    // 32 points
+  const char *const *caqi;       // 5 levels
+  const char *sunrise, *sunset, *wind, *humidity, *pressure, *airQuality;
+  const char *feelsLike;
 
   // New.
-  const char *updated, *timeUnknown;
-  const char *outdoor, *indoor, *old, *offline, *forecast;
+  const char *const *eaqi; // 6 levels
+  const char *updated, *timeUnknown, *placeUnknown;
+  const char *comfortable, *dry, *humid, *cold, *hot, *comfortUnknown;
+  const char *outdoor, *indoor, *old, *offline, *forecast, *fromForecast;
   const char *frostWarning, *expected, *noWarnings, *warningsUnavailable;
   const char *rising, *steady, *falling, *trendUnknown;
-  const char *next12Hours, *temperature, *precipitation;
+  const char *next12Hours, *temperature, *temperatureShort;
+  const char *precipitation, *precipitationShort;
   const char *forecastUnavailable, *notAvailable;
-  const char *usb, *battery, *powerUnknown;
-  const char *charging, *charged, *unknown;
-  const char *wifiDisconnected, *wifiDisabled;
-  const char *linkGood, *linkFair, *linkWeak;
+  const char *noUsb, *in, *out, *charged, *off, *offlineWord, *weak;
 };
 
 const Texts &textsEnGB();

@@ -11,7 +11,7 @@ Graphics::Graphics(Adafruit_GFX &surface, std::vector<Box> *record)
   surface.setTextSize(1);
 }
 
-void Graphics::add(int x, int y, int w, int h, const String &name)
+void Graphics::mark(int x, int y, int w, int h, const String &name)
 {
   if (record && w > 0 && h > 0) record->push_back({x, y, w, h, name});
 }
@@ -34,7 +34,7 @@ int Graphics::text(int x, int y, const String &text, const GFXfont &font, Align 
   int16_t bx, by;
   uint16_t bw, bh;
   surface.getTextBounds(text, x, y, &bx, &by, &bw, &bh);
-  add(bx, by, bw, bh, text);
+  mark(bx, by, bw, bh, text);
   surface.setTextColor(color);
   surface.setCursor(x, y);
   surface.print(text);
@@ -68,7 +68,7 @@ int Graphics::tag(int x, int y, const String &content, const GFXfont &font, Alig
   uint16_t bw, bh;
   surface.getTextBounds("Hg", 0, y, &bx, &by, &bw, &bh);
   surface.fillRect(x, by - 2, w, bh + 3, BLACK);
-  add(x, by - 2, w, bh + 3, content);
+  mark(x, by - 2, w, bh + 3, content);
   std::vector<Box> *const saved = record;
   record = nullptr; // the text is inside the label already recorded
   text(x + MARGIN, y, content, font, Align::Left, WHITE);
@@ -99,10 +99,36 @@ void Graphics::icon(int x, int y, const uint8_t *bitmap, int size, const char *n
   }
   if (x1 < 0) return;
   if (clear) surface.fillRect(x + x0 - 1, y + y0 - 1, x1 - x0 + 3, y1 - y0 + 3, WHITE);
-  add(x + x0, y + y0, x1 - x0 + 1, y1 - y0 + 1, name);
+  mark(x + x0, y + y0, x1 - x0 + 1, y1 - y0 + 1, name);
   for (int j = y0; j <= y1; ++j)
     for (int i = x0; i <= x1; ++i)
       if (inked(bitmap, size, i, j)) surface.drawPixel(x + i, y + j, color);
+}
+
+void Graphics::scaledIcon(int x, int y, const uint8_t *bitmap, int size, int newSize,
+                          const char *name)
+{
+  constexpr int SAMPLES = 4; // for each side of a new pixel
+  int x0 = newSize, y0 = newSize, x1 = -1, y1 = -1;
+  for (int j = 0; j < newSize; ++j)
+  {
+    for (int i = 0; i < newSize; ++i)
+    {
+      int count = 0;
+      for (int k = 0; k < SAMPLES * SAMPLES; ++k)
+        count += inked(bitmap, size, (2 * (i * SAMPLES + k % SAMPLES) + 1) * size /
+                                         (2 * SAMPLES * newSize),
+                       (2 * (j * SAMPLES + k / SAMPLES) + 1) * size /
+                           (2 * SAMPLES * newSize));
+      if (2 * count < SAMPLES * SAMPLES) continue;
+      surface.drawPixel(x + i, y + j, BLACK);
+      x0 = std::min(x0, i);
+      y0 = std::min(y0, j);
+      x1 = std::max(x1, i);
+      y1 = std::max(y1, j);
+    }
+  }
+  mark(x + x0, y + y0, x1 - x0 + 1, y1 - y0 + 1, name);
 }
 
 }

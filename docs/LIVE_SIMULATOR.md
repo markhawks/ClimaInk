@@ -43,7 +43,7 @@ project owner's approval.
 |     |                                          |     | refreshes   |
 +-----+------------------------------------------+-----+  full: 1    |
 | [1 Dashboard] [2 Weather Outlook] [3 ...] [4 ...]    |  partial: 2 |
-| [Full refresh] [Partial] [Save PNG] [1x 2x 3x Fit]   |             |
+| [Full refresh] [Partial] [PNG] [1x 2x 3x] [Labels]   |             |
 +--------------------------------------------------------------------+
 ```
 
@@ -64,6 +64,7 @@ The separation is a rule of the program structure, not only of its appearance:
 | Direct access | Indicators | `1` Dashboard, `2` Weather Outlook, `3` Climate Observatory, `4` Garden Monitor |
 | Layout, Classic or ClimaInk | Buttons | `L` |
 | Scenario | List | Up, Down |
+| Descriptive labels, only ClimaInk | Button | `D` |
 | Virtual refresh, full or partial | Buttons | `R`, `P` |
 | Save PNG | Button | `S` |
 | Zoom, fit to window | Buttons | `+`, `-`, `0` |
@@ -78,6 +79,8 @@ The separation is a rule of the program structure, not only of its appearance:
   marked in the image itself and without weather values.
 - The window opens with the ClimaInk layout. Scenarios with data only for ClimaInk are gray
   in Classic.
+- Descriptive labels are off when the window opens, as in the firmware settings of the future.
+  The name of an exported PNG contains `labels` when they are on.
 - With one screen, as in Classic, the arrows have no effect and the window says so.
 
 **Zoom.** 1x, 2x, 3x and fit to window, always without smoothing. With 1x, 2x and 3x every
