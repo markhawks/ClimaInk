@@ -18,6 +18,13 @@ Based on upstream `lmarzen/esp32-weather-epd` at commit `c78ad15e`.
 - Roadmap: Wi-Fi configuration through a web portal in M2.
 - End-of-session backup, `scripts/end-session.sh`, documented in
   [BACKUP.md](BACKUP.md).
+- Linux display simulator, feasibility test in `simulator/`.
+- Central GPIO table in [HARDWARE.md](HARDWARE.md), and questions for the display
+  [manufacturers](research/VENDOR_QUESTIONS.md).
+- Research documents: [e-paper refresh](research/EPAPER.md) and
+  [display simulator](research/DISPLAY_SIMULATOR.md).
+- Requirements and design for power profiles, Wi-Fi modes, button, presence-aware
+  display and persistent settings, see [ARCHITECTURE.md](ARCHITECTURE.md). Not implemented.
 - Session start and end procedures in `CLAUDE.md`, and [HANDOFF.md](HANDOFF.md).
 
 ### Fixed
@@ -44,10 +51,11 @@ changes.
 
 ### Known issues
 
+- Upstream `drawOutlookGraph()` writes to vectors without setting their size. No visible
+  effect, found with the simulator, not corrected yet.
 - Only the bare board has been tested, with the diagnostics (see
   [HARDWARE.md](HARDWARE.md)). The ClimaInk firmware has not run on it yet.
-- The RGB LED test is waiting for visual confirmation.
 - ESP32-S3 supports 2.4 GHz Wi-Fi only. This is a hardware limit.
 - The GPIO map, HAT revision and panel version are provisional.
-- Partial refresh and a clock updated every minute must be evaluated on hardware,
-  see [ARCHITECTURE.md](ARCHITECTURE.md).
+- Partial refresh must be evaluated on hardware. A clock updated every minute all day
+  would reach the rated panel life in about 1.9 years, see [EPAPER.md](research/EPAPER.md).

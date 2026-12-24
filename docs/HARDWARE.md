@@ -41,7 +41,7 @@ Results of ClimaInk Hardware Diagnostics on the bare board, 2026-12-23:
 | Flash and partitions | PASS: 16 MB, table ends at 0x1000000 |
 | PSRAM | PASS: 8,257,524 bytes written and read back with two patterns, 0 errors |
 | Heap | PASS: integrity ok |
-| RGB LED | Waiting for visual confirmation |
+| RGB LED | PASS: red, green, blue, off. Confirmed visually on 2026-12-24 |
 | Wi-Fi scan and connection | PASS: 2.4 GHz network, connected in 3 to 5 s |
 | NTP | PASS: synchronized in about 3 s, correct local time |
 | I2C, BME280, display | SKIP: not connected, absence handled correctly |
@@ -70,24 +70,41 @@ network, including the 5 GHz name of a dual-band router (often ending in
 "5G"). Use the 2.4 GHz name, or a single name shared by both bands. This applies to
 the indoor and the outdoor station.
 
-## GPIO map (provisional)
+## GPIO assignments
 
-| Signal | GPIO | Notes |
-|---|---|---|
-| EPD CS | 10 | Native FSPI pin |
-| EPD DIN (MOSI) | 11 | Native FSPI pin |
-| EPD CLK (SCK) | 12 | Native FSPI pin |
-| EPD MISO | 13 | Reserved, not connected |
-| EPD DC | 14 | |
-| EPD RST | 9 | |
-| EPD BUSY | 18 | Input |
-| EPD PWR | 17 | Not connected in M1 |
-| BME280 SDA | 5 | |
-| BME280 SCL | 6 | |
-| BME280 power | 7 | Not connected in M1 |
-| HC-SR04 TRIG | 15 | Reserved for M3 |
-| HC-SR04 ECHO | 16 | Reserved for M3, needs 5 V to 3.3 V conversion |
-| Battery ADC | 1 | Reserved (ADC1) |
+Central table for the indoor station. Update it before using a new pin. **No assignment
+has been tested with real peripherals yet.**
+
+RTC pins (0 to 21) can wake the board from deep sleep.
+
+| GPIO | Function | Direction | RTC | Status |
+|---|---|---|---|---|
+| 1 | Battery voltage | Analog input | Yes | Reserved, M2 |
+| 4 | USB power present | Input, through a divider | Yes | Provisionally reserved, M2 |
+| 5 | I2C SDA: BME280, battery gauge | Bidirectional | Yes | In the firmware |
+| 6 | I2C SCL: BME280, battery gauge | Output | Yes | In the firmware |
+| 7 | BME280 power | Output | Yes | In the firmware, not connected |
+| 8 | HC-SR501 PIR output | Input, pull-down | Yes | **Approved**, subject to hardware test |
+| 9 | Display RST | Output | Yes | In the firmware |
+| 10 | Display CS | Output | Yes | In the firmware |
+| 11 | Display DIN (MOSI) | Output | Yes | In the firmware |
+| 12 | Display CLK (SCK) | Output | Yes | In the firmware |
+| 13 | Display MISO | Input | Yes | In the firmware, not connected |
+| 14 | Display DC | Output | Yes | In the firmware |
+| 15 | HC-SR04 TRIG (gesture) | Output | Yes | Reserved, M3 |
+| 16 | HC-SR04 ECHO (gesture) | Input, **from 5 V to 3.3 V** | Yes | Reserved, M3 |
+| 17 | Display PWR | Output | Yes | In the firmware, not connected |
+| 18 | Display BUSY | Input | Yes | In the firmware |
+| 21 | Button, to GND | Input, pull-up | Yes | **Approved**, subject to hardware test |
+| 42 | Charge complete | Input, pull-up | No | Provisionally reserved, M2 |
+| 47 | Charging | Input, pull-up | No | Provisionally reserved, M2 |
+| 48 | On-board RGB LED | Output | No | Tested |
+
+Still free: 2 (shared with an on-board LED) and 41. Pins 7, 13 and 17 can be recovered if
+their signals stay unconnected.
+
+No pin is assigned twice. The I2C bus is shared by design: the BME280 uses address `0x76`
+or `0x77`.
 
 GPIOs to avoid:
 
@@ -100,6 +117,118 @@ GPIOs to avoid:
 | 38 to 40 | On-board SD card |
 | 43, 44 | UART0, serial console |
 | 48 | On-board RGB LED |
+
+### Button pin
+
+Approved, subject to the hardware test: **GPIO21**, with the button between the pin and GND.
+
+It must be an RTC pin, 0 to 21 on ESP32-S3, because only those can wake the board from
+deep sleep.
+
+| GPIO | Wakes from deep sleep | Evaluation |
+|---|---|---|
+| **21** | Yes | Free on the header, no other function in the Freenove pinout |
+| 4 | Yes | Alternative, now reserved for USB detection |
+| 8 | Yes | Assigned to the PIR sensor |
+| 2 | Yes | Connected to an on-board LED |
+| 0 | Yes | BOOT button, strapping pin: held during a reset it starts download mode |
+| 41, 42, 47 | No | Free, but cannot wake the board |
+
+- The internal pull-up is enough on the bench. Add an external 10 kOhm pull-up to
+  3.3 V for the final version: the internal one works in deep sleep only if the RTC
+  peripherals stay powered.
+- Contact bounce is handled in software. A 100 nF capacitor is optional.
+- Never connect the button to 5 V.
+
+GPIO21 has not been tested on the board yet.
+
+## HC-SR501 motion sensor
+
+**Evaluated from documentation only, not connected or measured.** Values from the
+[HC-SR501 datasheet](https://courses.ece.cornell.edu/ece5990/ECE5725_Spring2020_Projects/May_15_Demo/Smart%20Lock/W_pp445_yl656/datasheet/31227sc.pdf)
+and the [ESP32-S3 datasheet](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf).
+
+| Item | HC-SR501 | ESP32-S3 | Compatible |
+|---|---|---|---|
+| Supply | 4.5 to 20 V | 5 V pin of the board | Yes, on USB |
+| Output high | 3.3 V | Needs at least 2.48 V, at most 3.6 V | Yes, no level conversion |
+| Output low | 0 V | At most 0.83 V | Yes |
+| Current when idle | Less than 50 uA | - | Negligible |
+
+The datasheet also lists "65 mA" consumption, which contradicts the 50 uA value and is
+probably a mistake: measure it.
+
+| HC-SR501 pin | Connect to |
+|---|---|
+| VCC | 5 V |
+| OUT | GPIO8 |
+| GND | GND |
+
+Read the pin names on the module: the order can differ between producers.
+
+**Before connecting OUT to the board**, power the module alone and measure OUT with a
+multimeter while moving in front of it. It must never exceed 3.3 V: ESP32-S3 inputs do
+not tolerate 5 V and clones may differ.
+
+Settings:
+
+- Jumper on **H**, repeatable trigger: the output stays high while there is motion.
+- Delay potentiometer at the minimum. The 5-minute timeout is handled in software.
+- Sensitivity from about 3 to 7 m, to be adjusted in the room.
+
+Practical notes:
+
+- After power-on it needs about one minute and can give 0 to 3 false signals.
+- Keep it away from heat sources, air currents and direct sunlight.
+- Some users report false signals near ESP boards, caused by
+  [radio or power supply noise](https://community.home-assistant.io/t/hc-sr501-no-good-for-esphome-change-the-docs/168483).
+  These are personal reports, not measurements. Place it away from the antenna, keep
+  the power wires short and, if needed, add a capacitor near the module.
+- With battery power, 5 V must be generated by the power circuit. The AM312 is a similar
+  sensor that works at 3.3 V, to be considered if the HC-SR501 is unsuitable.
+
+### PIR pin
+
+Approved, subject to the hardware test: **GPIO8**, with the internal pull-down so that a disconnected sensor reads as
+"no motion".
+
+| GPIO | Wakes from deep sleep | Evaluation |
+|---|---|---|
+| **8** | Yes | Free: only shared with a data line of the unused camera |
+| 4 | Yes | Camera I2C line, now reserved for USB detection |
+| 2 | Yes | Connected to an on-board LED |
+| 47, 41, 42 | No | Free, but cannot wake the board |
+
+GPIO8 has not been tested on the board yet.
+
+## Power and battery (future)
+
+Preparation only: no component has been chosen or bought.
+
+| Information | How | Pin |
+|---|---|---|
+| USB power present | 5 V from the USB side, through a resistor divider | 4 |
+| Battery percentage | Fuel gauge on I2C, for example a MAX17048 | 5, 6 |
+| Battery voltage, simpler alternative | Resistor divider, percentage only estimated | 1 |
+| Battery present | Fuel gauge answering on I2C, or a plausible voltage | 5, 6 or 1 |
+| Charging, charge complete | Status outputs of the charger | 47, 42 |
+
+Recommended: **charger with power path and status outputs, plus an I2C fuel gauge.** A
+lithium battery keeps an almost constant voltage for most of its charge, so a 20%
+threshold based only on voltage would be inaccurate.
+
+Rules for the design:
+
+- No battery, charger or USB signal may exceed 3.3 V on a GPIO.
+- Measure USB power before the point where USB and battery join. The 5 V pin of the board
+  may also be powered by the battery converter, and would always read as "USB present".
+- GPIO1 belongs to ADC1, which works with Wi-Fi active.
+- With a charger connected, the voltage alone does not prove that a battery is present.
+- Status outputs are often open-drain: they need a pull-up to 3.3 V, never to 5 V.
+- The HC-SR501 and HC-SR04 need 5 V also on battery.
+- Use a protected cell and never connect it directly to the board.
+
+GPIO4 is a camera I2C line: check for an on-board pull-up before using it.
 
 ## E-paper wiring
 
@@ -156,12 +285,12 @@ owner's authorization. Connect peripherals with the board unpowered.
 | # | Test | Connected | Pass criteria | Status |
 |---|---|---|---|---|
 | 1 | Identification with `esptool flash_id` | Board only | ESP32-S3, 16 MB flash, 8 MB PSRAM | Passed |
-| 2 | Diagnostic: serial, memory, LED | Board only | Readable log, PSRAM about 8 MB with 0 wrong words, RGB LED sequence, no resets for 10 minutes | Passed, except the RGB LED: waiting for visual confirmation |
+| 2 | Diagnostic: serial, memory, LED | Board only | Readable log, PSRAM about 8 MB with 0 wrong words, RGB LED sequence, no resets for 10 minutes | Passed |
 | 3 | Diagnostic: Wi-Fi and NTP | Board only | IP address, correct local time | Passed |
 | 4 | Diagnostic: I2C scan and BME280 | + BME280 | Address found, chip ID `0x60`, plausible values | To do |
 | 5 | Diagnostic: display full refresh | + display | Correct pattern, no `Busy Timeout!` | To do |
 | 6 | ClimaInk firmware, full cycle | All | Dashboard drawn, sleep, automatic wake-up | To do |
-| 7 | Partial refresh evaluation | All | See [ARCHITECTURE.md](ARCHITECTURE.md) | To do |
+| 7 | Partial refresh evaluation | All | See [EPAPER.md](research/EPAPER.md) | To do |
 
 Tests 2 to 5 and 7 use [ClimaInk Hardware Diagnostics](../diagnostics/README.md).
 In test 7 the tool performs only 5 partial updates. Longer series need a separate

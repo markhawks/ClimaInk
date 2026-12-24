@@ -134,6 +134,70 @@ historical weather API data.
 - Partial display refresh if supported
 - Periodic full refresh to reduce ghosting
 
+### Update intervals and power profiles
+
+Three profiles: USB, battery, power saving.
+
+- Indoor and outdoor temperature and atmospheric
+  pressure: every 5 minutes on USB and battery,
+  every 15 in power saving
+- Weather forecasts: every 30 minutes on USB,
+  60 on battery, 120 in power saving
+- Power saving starts manually or automatically,
+  below 20% of battery by default, configurable
+- Hardware prepared to detect power source, battery
+  presence, percentage and charging state
+
+### Presence-aware display
+
+- HC-SR501 PIR sensor, can be disabled
+- Clock updated every minute with presence, within
+  the panel limits
+- Temperature and pressure updated on the display
+  every 5 minutes with presence
+- No periodic display refresh after 5 minutes without
+  motion, configurable
+- One maintenance refresh every 24 hours, also without
+  motion, subject to the panel specifications
+- No refresh if the content has not changed
+- Data acquisition, history, forecasts, alerts,
+  notifications and web server do not depend on
+  presence
+- Button and gesture sensor also reactivate the display
+- Count partial and complete refreshes
+
+### Wi-Fi modes
+
+- Modes: always on, periodic, disabled
+- Mode configurable separately for each power profile
+- Wi-Fi and web server always on by default,
+  battery included
+- Disconnecting from the Wi-Fi network and turning
+  the radio off are distinct states, because ESP-NOW
+  needs the radio
+
+### Physical button
+
+One multifunction button:
+
+- Short press: next screen
+- 3 seconds: temporary Wi-Fi reactivation
+  (maintenance mode)
+- 10 seconds: Wi-Fi configuration portal
+
+The portal opens by itself only if no valid
+configuration was ever saved.
+
+Maintenance mode duration is configurable,
+15 minutes by default.
+
+The user must never lose access to the web interface
+by accident.
+
+### Persistent settings
+
+All settings are stored in NVS.
+
 ### Telegram integration
 
 - Frost notifications
@@ -289,6 +353,9 @@ results and known issues.
 - Implement clock and local sensor acquisition.
 - Implement outdoor ESP32 communication.
 - Implement offline operation.
+- Power profiles, Wi-Fi modes and button.
+- Presence-aware display.
+- Basic web interface and persistent settings.
 
 ### M3 - Interactive interface
 

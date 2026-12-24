@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Linux feasibility test of the ClimaInk display simulator. See README.md.
+
+FIRMWARE := ../platformio
+LIBDEPS  ?= $(firstword $(wildcard $(FIRMWARE)/.pio/libdeps/*))
+CORE     ?= $(HOME)/.platformio/packages/framework-arduinoespressif32/cores/esp32
+SCENARIO ?= scenarios/winter
+
+ifeq ($(wildcard $(CORE)/WString.cpp),)
+  $(error Arduino core not found in $(CORE): build the firmware with PlatformIO first)
+endif
+ifeq ($(wildcard $(LIBDEPS)/GxEPD2),)
+  $(error Libraries not found: build the firmware with PlatformIO first)
+endif
+
+ASSETS := $(FIRMWARE)/lib/esp32-weather-epd-assets
+AQI    := $(FIRMWARE)/lib/pollutant-concentration-to-aqi
+
+# Real sources, compiled without changes. Links avoid spaces in the paths.
+FIRMWARE_SRC := renderer display_utils api_response locale _strftime conversions config
+CORE_SRC     := WString Print Stream
+OBJ := $(FIRMWARE_SRC:%=build/fw_%.o) $(CORE_SRC:%=build/core_%.o) \
+       build/stdlib_noniso.o build/aqi.o build/Adafruit_GFX.o \
+       build/GxEPD2_EPD.o build/GxEPD2_750_GDEY075T7.o \
+       build/main.o build/uc8179.o build/arduino_host.o
+
+# build/include comes first: its secrets.h hides the private one.
+# char is unsigned on ESP32: fonts and accented letters depend on it.
+CPPFLAGS := -Ibuild/include -Iinclude -Isrc -I$(FIRMWARE)/include -I$(ASSETS) \
+            -I$(AQI) -I$(CORE) -Ibuild/gfx -Ibuild/libs/GxEPD2/src \
+            -Ibuild/libs/ArduinoJson/src \
+            -DARDUINO=10812 -DESP32 -DARDUINO_ARCH_ESP32 -DBOARD_CLIMAINK_S3 \
+            -include include/Arduino.h -MMD -MP
+FLAGS    := -O1 -g -funsigned-char $(EXTRA)
+CXXFLAGS := $(FLAGS) -std=gnu++17
+CFLAGS   := $(FLAGS)
+
+.PHONY: all run clean
+all: build/climaink-sim
+
+run: all
+	mkdir -p out
+	./build/climaink-sim $(SCENARIO) out/dashboard.png out/dashboard_partial.png
+
+build/climaink-sim: $(OBJ)
+	$(CXX) $(FLAGS) $^ -lpng -o $@
+
+build/ready: Makefile
+	mkdir -p build/include
+	ln -sfn $(abspath $(LIBDEPS)) build/libs
+	ln -sfn "$(abspath $(LIBDEPS))/Adafruit GFX Library/src" build/gfx
+	printf '%s\n' '// Generated public values: the private secrets.h is never read.' \
+	  '#pragma once' '#define SECRET_CITY "ClimaInk Demo"' \
+	  '#define SECRET_LAT "0"' '#define SECRET_LON "0"' > build/include/secrets.h
+	touch $@
+
+$(OBJ): build/ready
+
+build/fw_%.o: $(FIRMWARE)/src/%.cpp
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+build/core_%.o: $(CORE)/%.cpp
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+build/stdlib_noniso.o: $(CORE)/stdlib_noniso.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+build/aqi.o: $(AQI)/aqi.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+build/Adafruit_GFX.o: build/ready
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c build/gfx/Adafruit_GFX.cpp -o $@
+build/GxEPD2_EPD.o: build/ready
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c build/libs/GxEPD2/src/GxEPD2_EPD.cpp -o $@
+build/GxEPD2_750_GDEY075T7.o: build/ready
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c build/libs/GxEPD2/src/gdey/GxEPD2_750_GDEY075T7.cpp -o $@
+build/%.o: src/%.cpp
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -Wall -c $< -o $@
+
+clean:
+	rm -rf build out
+
+-include $(OBJ:.o=.d)

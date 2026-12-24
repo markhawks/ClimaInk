@@ -26,7 +26,7 @@ Hardware (procedures in [docs/HARDWARE.md](docs/HARDWARE.md)):
 - [x] PSRAM initialization, allocation and memory test
 - [x] Wi-Fi (2.4 GHz only) and NTP
 - [x] 10-minute stability test on the bare board
-- [ ] RGB LED, visual confirmation
+- [x] RGB LED, visual confirmation
 - [ ] BME280
 - [ ] E-paper display, full refresh
 - [ ] Complete update cycle with deep sleep
@@ -41,16 +41,40 @@ OpenWeatherMap as the weather provider.
 - [ ] Clock and local sensor acquisition
 - [ ] Outdoor ESP32 communication (ESP-NOW proposed)
 - [ ] Offline operation with cached data
-- [ ] Wi-Fi configuration through a web portal: when no network is configured or
-      reachable, the station opens its own access point with a setup page.
+- [ ] Power profiles (USB, battery, power saving) with separate intervals
+- [ ] Wi-Fi modes for each profile: always on, periodic, disabled. Network and radio
+      state are separate, for ESP-NOW
+- [ ] Multifunction button: next screen, maintenance mode, configuration portal
+- [ ] Presence-aware display with the HC-SR501: clock every minute with presence,
+      display standby after 5 minutes without motion
+- [ ] `PresenceManager` and `DisplayScheduler` modules, with acquisition, processing and
+      rendering separated
+- [ ] Partial and complete refresh counters
+- [ ] Complete (slow) refresh: driver change postponed until the panel is identified.
+      Required before using the per-minute clock continuously
+- [ ] Maintenance mode, 15 minutes by default, and protection of web access
+- [ ] Persistent settings in NVS
+- [ ] Basic web interface: status, Wi-Fi, power profiles, maintenance, presence, refresh
+      counters
+- [ ] Automatic power saving below 20% of battery, and detection of power source, battery
+      and charging state (hardware to be chosen)
+- [ ] Wi-Fi configuration through a web portal. It opens by itself only if no valid
+      configuration was ever saved, later only with the button.
       Credentials are stored in NVS, `secrets.h` remains as a development default
 - [ ] Evaluate Open-Meteo as an alternative to OpenWeatherMap
 
+Development tool, to be authorized separately:
+
+- [x] Linux display simulator, feasibility test with PNG of the original dashboard
+      ([report](docs/research/DISPLAY_SIMULATOR.md))
+- [ ] Simulator: scenarios, presence events, CI
+
 ## M3 - Interactive interface
 
-- [ ] Multiple screens
+- [ ] Multiple screens, also with the M2 button
 - [ ] Touchless gestures with the HC-SR04
 - [ ] Display refresh optimization
+- [ ] Gesture sensor also reactivates the display
 
 ## M4 - Climate observatory
 
@@ -66,10 +90,10 @@ OpenWeatherMap as the weather provider.
 
 ## M6 - Administration
 
-Extends the M2 Wi-Fi portal to the complete web administration.
+Extends the basic web interface of M2 to the complete web administration.
 
-- [ ] Local web interface: location, sensor calibration, display, alerts, API
-- [ ] Persistent configuration
+- [ ] Complete web interface: location, sensor calibration, display, alerts, API
+- [ ] Complete configuration from the web, using the M2 persistent settings
 - [ ] OTA updates (the partition table already has two app slots)
 
 Later milestones start only after the M1 hardware tests have passed.

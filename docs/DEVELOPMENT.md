@@ -7,6 +7,10 @@ use `~/.platformio/penv/bin/pio`. Run the commands below from `platformio/`.
 
 Verified setup: Fedora Linux 44, PlatformIO Core 6.2.0, esptool 4.11.0.
 
+The workstation has two PlatformIO installations: 6.2.0 in `~/.platformio/penv` and
+6.1.19 from the Fedora package, in `/usr/bin/pio`. Check which one is in use with
+`pio --version`.
+
 ## Private configuration
 
 ```sh
@@ -44,8 +48,15 @@ pio run -e freenove_esp32s3_n16r8
 
 Use the USB-C port labeled "UART". On Fedora the kernel driver `cdc_acm` handles it
 without extra software and creates `/dev/ttyACM0`. The number can change if other
-serial devices are connected: check it with `pio device list`. The user must be in
-the `dialout` group.
+serial devices are connected: check it with `pio device list`.
+
+Access to the port depends on the system:
+
+- By default the user must be in the `dialout` group.
+- The Fedora package `platformio` installs
+  `/usr/lib/udev/rules.d/99-platformio-udev.rules`. For the USB chip of this board
+  (`1a86:55d3`) it sets permissions `0666`: every local user can open the port. This
+  is the standard PlatformIO rule and it is active on the workstation.
 
 Serial communication at 115200 baud and automatic reset through RTS are verified,
 so pressing the buttons on the board should not be necessary. If an upload does
@@ -63,6 +74,28 @@ pio device monitor -b 115200
 `diagnostics/` is an independent PlatformIO project that tests the board and the
 peripherals from a serial menu. It reads pins and credentials from `platformio/`.
 See [its README](../diagnostics/README.md).
+
+## Continuous integration
+
+GitHub Actions compiles the three firmware environments and the diagnostics on every
+push. [Run 51421085352](https://github.com/markhawks/ClimaInk/actions/runs/51421085352)
+at commit `54dde31a`:
+
+| System | Firmware | Diagnostics |
+|---|---|---|
+| Ubuntu | Success | Success |
+| Windows | Success | Success |
+| macOS | Success | Success |
+
+RAM and flash usage matches the local builds. CI uses Python 3.13: version 3.9 is not
+available on the current Ubuntu runner, and the first run failed for this reason.
+
+CI only compiles. It does not test the hardware.
+
+## Display simulator
+
+`simulator/` draws the dashboard on Linux and saves a PNG, without the board. See
+[its README](../simulator/README.md).
 
 ## End of session
 

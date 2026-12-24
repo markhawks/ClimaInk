@@ -3,7 +3,7 @@
 Read this file first when starting a session. It describes the state at the end of
 the last one. Details are in the linked documents.
 
-**Last session:** 2026-12-23
+**Last session:** 2026-12-24 (session 002)
 **Milestone:** M1 - Hardware porting, in progress
 
 ## Current state
@@ -27,9 +27,16 @@ original firmware was saved before the upload, see [BACKUP.md](BACKUP.md).
 - RGB LED out-of-bounds fix, battery monitoring disabled on the new board.
 - Credentials in `secrets.h`, ignored by Git.
 - Hardware diagnostics tool in `diagnostics/`.
-- CI configured for all environments and the diagnostics. GitHub Actions was enabled
-  on the fork on 2026-12-23: check the results with `gh run list` or in the Actions
-  tab.
+- CI for all environments and the diagnostics: **successful on Linux, Windows and
+  macOS** at commit `54dde31a`, see [DEVELOPMENT.md](DEVELOPMENT.md).
+- Research on [e-paper refresh](research/EPAPER.md).
+- Linux display simulator: **feasibility test successful**, PNG of the original dashboard,
+  see the [report](research/DISPLAY_SIMULATOR.md).
+- Central GPIO table in [HARDWARE.md](HARDWARE.md).
+- Requirements for power profiles, Wi-Fi modes, button and NVS settings, documented in
+  [ARCHITECTURE.md](ARCHITECTURE.md). Not implemented.
+- Requirements for the presence-aware display with the HC-SR501, and evaluation of the
+  `PresenceManager` and `DisplayScheduler` modules. Not implemented.
 - End-of-session backup, `scripts/end-session.sh`.
 
 ## Results
@@ -51,7 +58,7 @@ Hardware tests, details in [HARDWARE.md](HARDWARE.md):
 | PSRAM write and read back | PASS |
 | Wi-Fi scan, connection, NTP | PASS |
 | 10-minute stability | PASS |
-| RGB LED | **Not confirmed**, needs the owner to look at it |
+| RGB LED | PASS, confirmed visually by the owner on 2026-12-24 |
 | BME280, display, full firmware cycle | Not run |
 
 ## Architecture decisions
@@ -64,7 +71,14 @@ Hardware tests, details in [HARDWARE.md](HARDWARE.md):
 | Two 6.25 MB app slots | Ready for OTA in M6 |
 | Diagnostics share `config.cpp` with the firmware | Pins are tested exactly as used |
 | Partial refresh only with explicit confirmation | Risk of permanent panel damage |
-| Wi-Fi portal in M2, full administration in M6 | Setup without recompiling |
+| Basic web interface in M2, full administration in M6 | Setup without recompiling |
+| Sensors every 5 minutes, 15 in power saving | Confirmed on 2026-12-24 |
+| Power saving manual or automatic below 20% | Confirmed on 2026-12-24 |
+| Portal automatic only without a valid configuration | A router failure must not open it |
+| Clock every minute only with presence (HC-SR501, 5 minutes) | Panel life |
+| Button on GPIO21 and PIR on GPIO8, subject to hardware test | Free pins, wake from deep sleep |
+| One maintenance refresh every 24 hours without presence | Required by the manufacturers, subject to the panel specifications |
+| Simulator with the real GxEPD2 driver | Also checks how the panel is used |
 
 More in [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -77,7 +91,10 @@ On `develop`, pushed to `origin` on 2026-12-23. `main` is unchanged:
 | `9a28151a` | ESP32-S3 support and documentation |
 | `16caccae` | Hardware diagnostics, CI, test results |
 | `b5dd2634` | Session procedures, backup script, this file |
-| Next one | Update of this file, first CI run |
+| `e4638403` | Update of this file |
+| `54dde31a` | Python 3.13 in CI |
+
+Later commits, including session 002, are local: they need authorization to be pushed.
 
 Use `git log origin/develop..develop` to list commits not pushed yet.
 
@@ -92,18 +109,24 @@ Use `git log origin/develop..develop` to list commits not pushed yet.
    location.
 6. With the upstream runtime, the BME280 is read only if Wi-Fi, NTP and the weather
    API all work. To be solved in M2.
+7. The GxEPD2 "full" refresh is the fast one. The complete refresh recommended by the
+   vendors is never run, see [EPAPER.md](research/EPAPER.md). The driver change is
+   postponed until the panel is identified. Before that, do not run the per-minute clock
+   continuously on the real panel.
+8. The HC-SR501 is compatible according to its datasheet, but its output must be measured
+   before connecting it, see [HARDWARE.md](HARDWARE.md).
+9. Upstream `drawOutlookGraph()` writes to vectors without setting their size: no visible
+   effect, correction to be authorized.
 
 ESP32-S3 supports 2.4 GHz Wi-Fi only.
 
 ## Next activities, by priority
 
-1. Confirm the RGB LED: diagnostics menu, option 5. Expected: red, green, blue, off.
-2. Study the documentation on e-paper partial refresh: Waveshare manual, panel
-   controller datasheet, GxEPD2 driver. No hardware needed.
-3. Assess the feasibility of an HH:MM clock updated every minute, 1440 updates per
-   day, using the result of the previous point.
-4. Evaluate an 800x480 graphical simulator on Linux, to design the screens without
-   the panel.
+1. Evaluate the simulator report and decide the next steps: scenarios, CI, presence
+   modules.
+2. Send the [questions](research/VENDOR_QUESTIONS.md) to Waveshare and Good Display.
+3. Confirm the points "Still open" in [ARCHITECTURE.md](ARCHITECTURE.md).
+4. Authorize or postpone the correction of `drawOutlookGraph()`.
 5. On delivery: check HAT revision and panel label, wire and test the BME280, then
    the Waveshare display with a full refresh.
 6. Run the complete ClimaInk firmware cycle and close M1.
