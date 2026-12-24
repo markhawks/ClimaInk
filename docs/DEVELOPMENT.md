@@ -37,6 +37,7 @@ git check-ignore -v include/secrets.h
 | `dfrobot_firebeetle2_esp32e` | FireBeetle 2 ESP32-E | Upstream, default |
 | `firebeetle32` | FireBeetle ESP32 | Upstream |
 | `freenove_esp32s3_n16r8` | Freenove ESP32-S3 N16R8 | ClimaInk indoor station |
+| `freenove_esp32s3_n16r8_headless` | Same board | Temporary bench test, see below |
 
 The default environment is still the upstream one, so always pass `-e`:
 
@@ -68,6 +69,31 @@ Uploading replaces the firmware on the board.
 pio run -e freenove_esp32s3_n16r8 -t upload
 pio device monitor -b 115200
 ```
+
+## Headless test
+
+`platformio/headless/main.cpp` tests the firmware on a board without display and BME280. It
+calls the real network, parser and drawing functions, prints the data on the serial port and
+stays awake. It replaces `src/main.cpp` only in its own environment, so the firmware does not
+change. It does not test `main.cpp` or deep sleep, and it does not contain the new Dashboard,
+which exists only in the simulator.
+
+- Every line says `[PROVIDER]` for the weather service or `[LOCAL]` for the sensor.
+- One cycle every 5 minutes, at most 12, then only the memory is monitored. A counter in NVS
+  allows 20 cycles a day even with restarts: at most 60 requests to each service. Downloads
+  stop if the service refuses the key. The first run
+  also causes some faults on purpose: wrong certificate authority, no Wi-Fi, missing network,
+  missing display.
+- The firmware prints network name, address and coordinates. Record the log with the script,
+  which replaces them. Check the log before sharing it: the weather suggests the location.
+
+```sh
+pio run -e freenove_esp32s3_n16r8_headless -t upload
+~/.platformio/penv/bin/python headless/monitor.py /dev/ttyACM0 600 ../../headless.log
+```
+
+**Without a display the firmware does not block**, but each wait on the BUSY pin can last
+10 seconds, the limit of the driver: about 30 seconds in the simulator for each screen.
 
 ## Hardware diagnostics
 

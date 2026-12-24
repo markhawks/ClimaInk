@@ -31,6 +31,8 @@ Based on upstream `lmarzen/esp32-weather-epd` at commit `c78ad15e`.
   humidity, European Air Quality Index (EAQI) and compact status bar. Icons without names,
   which an option restores, also in the Live Display Simulator. The other screens are
   placeholders.
+- Headless test of the firmware for a board without display and sensor, see
+  [DEVELOPMENT.md](DEVELOPMENT.md). Compiled, not run on the board yet.
 - Fixed a division by zero in the original outlook graph: without precipitation in the next
   24 hours the drawing practically never ended.
 - Weather answers without essential values are refused as incomplete. Missing feels like,
