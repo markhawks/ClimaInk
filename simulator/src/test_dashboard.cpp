@@ -98,6 +98,18 @@ int main(int argc, char **argv)
         }
       }
     }
+    // With the name of the provider and without a service of official alerts.
+    DashboardData named = data;
+    named.officialAlerts = false;
+    for (const Provider provider : {Provider::OpenMeteo, Provider::OpenWeatherMap})
+      for (const Units units : {Units::Metric, Units::Imperial})
+        for (const bool labels : {false, true})
+        {
+          named.provider = providerName(provider);
+          checkLayout(named, {units, AirScale::Eaqi, labels},
+                      scenario.name + ", " + named.provider + (labels ? ", labels" : ""));
+          ++layouts;
+        }
     // Longest date, with the place of this scenario.
     data.now = 1790755200; // Wednesday 30 September 2026
     data.forecastState = Freshness::Offline;

@@ -1,2 +1,4 @@
 build/
 out/
+# Downloaded by the board: it depends on the private location.
+scenarios/board/

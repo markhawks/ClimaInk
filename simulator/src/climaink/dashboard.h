@@ -61,6 +61,8 @@ struct DashboardData
   int64_t forecastAge = 0;
   const owm_resp_onecall_t *forecast = nullptr;
   String forecastProblem; // reason, if offline
+  const char *provider = ""; // short attribution, required by the licence
+  bool officialAlerts = true; // false: no service of alerts, which is not "no alerts"
 
   Freshness airState = Freshness::Offline;
   const owm_resp_air_pollution_t *air = nullptr;

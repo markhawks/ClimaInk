@@ -63,6 +63,7 @@ const Texts &textsEnGB()
     t.frostWarning = "Frost warning";
     t.expected = "expected";
     t.noWarnings = "No weather warnings";
+    t.noFrost = "No frost expected. Official alerts not available";
     t.warningsUnavailable = "Warnings not available";
     t.rising = "Rising";
     t.steady = "Steady";

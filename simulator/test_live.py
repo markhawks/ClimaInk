@@ -21,7 +21,7 @@ STEPS = [
     ("click:Partial refresh", "fast 1, partial 1"), ("R", "fast 2, partial 1"),
     ("D", "Descriptive labels: on"), ("click:Labels", "Descriptive labels: off"),
     ("L", "Classic 1/1 normal"), ("D", "option of the ClimaInk layout"), ("click:frost", "Classic 1/1 frost"),
-    ("Down", "misuse_left_on"), ("Up", "frost"), ("S", "Saved"),
+    ("Down", "mild"), ("Up", "frost"), ("S", "Saved"),
     ("=", "zoom 2x"), ("S", "Saved"), ("click:3x", "zoom 3x"), ("-", "zoom 2x"),
     ("0", "zoom fit"), ("F11", "zoom fit"), ("S", "Saved"), ("Escape", "zoom fit"),
     ("click:1x", "zoom 1x"),

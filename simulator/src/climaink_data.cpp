@@ -46,7 +46,7 @@ DashboardData dashboardData(const Scenario &scenario, bool changed)
   data.place = extra["place"] | "Demo Town (DT)";
 
   const owm_resp_onecall_t &forecast = scenarioForecast();
-  const int64_t received = forecast.current.dt;
+  const int64_t received = scenarioReceived();
   if (error != "time")
     data.now = received + (scenario.data["now_offset_s"] | 0) +
                (changed ? partial["after_s"] | 0 : 0);
@@ -60,6 +60,8 @@ DashboardData dashboardData(const Scenario &scenario, bool changed)
   else
   {
     data.forecast = &forecast;
+    data.provider = providerName(scenarioProvider());
+    data.officialAlerts = !scenario.isBoard(); // not part of the neutral data yet
     data.forecastAge = data.now - received;
     data.forecastState = forecastFreshness(data.forecastAge, FORECAST_INTERVAL);
     if (data.forecastState == Freshness::Offline) data.forecastProblem = "Forecast too old";

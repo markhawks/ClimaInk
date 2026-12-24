@@ -22,6 +22,10 @@ Viewer::Viewer(const std::string &directory) : directory(directory)
     if (entry.path().extension() == ".json") names.push_back(entry.path().stem().string());
   }
   std::sort(names.begin(), names.end());
+  // Real data downloaded by the board, if there are any. Next to each other: Up and Down
+  // compare the two providers on the same screen.
+  for (const char *name : {"board/open-meteo", "board/openweathermap"})
+    if (fs::exists(directory + "/scenarios/" + name + ".json")) names.push_back(name);
   for (const std::string &name : names)
   {
     JsonDocument data;

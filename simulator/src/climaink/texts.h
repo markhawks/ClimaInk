@@ -22,7 +22,7 @@ struct Texts
   const char *updated, *timeUnknown, *placeUnknown;
   const char *comfortable, *dry, *humid, *cold, *hot, *comfortUnknown;
   const char *outdoor, *indoor, *old, *offline, *forecast, *fromForecast;
-  const char *frostWarning, *expected, *noWarnings, *warningsUnavailable;
+  const char *frostWarning, *expected, *noWarnings, *noFrost, *warningsUnavailable;
   const char *rising, *steady, *falling, *trendUnknown;
   const char *next12Hours, *temperature, *temperatureShort;
   const char *precipitation, *precipitationShort;

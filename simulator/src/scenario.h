@@ -6,6 +6,7 @@
 #include <string>
 #include "api_response.h"
 #include "uc8179.h"
+#include "weather.h"
 
 struct Scenario
 {
@@ -13,6 +14,8 @@ struct Scenario
   JsonDocument data;
 
   std::string description() const { return data["description"] | ""; }
+  // Data downloaded by the board, see platformio/headless/import.py.
+  bool isBoard() const { return data["board"].is<JsonObjectConst>(); }
   bool isError() const { return data["error"].is<JsonObjectConst>(); }
 };
 
@@ -23,6 +26,8 @@ bool loadScenario(const std::string &path, const std::string &weatherDirectory,
 // Weather data of the scenario loaded last.
 const owm_resp_onecall_t &scenarioForecast();
 const owm_resp_air_pollution_t &scenarioAir();
+int64_t scenarioReceived(); // time of the download
+climaink::Provider scenarioProvider(); // None for the demonstration data
 
 // Draws the original dashboard, or its error screen, in the window already selected.
 // With changed = true it uses the data after the partial refresh, if there is one.

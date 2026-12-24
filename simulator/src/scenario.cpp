@@ -10,9 +10,12 @@
 #include "display_utils.h"
 #include "icons/icons_196x196.h"
 #include "renderer.h"
+#include "weather_json.h"
 
 static owm_resp_onecall_t onecall;
 static owm_resp_air_pollution_t airPollution;
+static int64_t received = 0;
+static climaink::Provider provider = climaink::Provider::None;
 
 bool savePng(const std::string &path, const std::vector<uint8_t> &pixels)
 {
@@ -90,7 +93,27 @@ static bool loadWeather(const std::string &directory)
   DeserializationError error = deserializeOneCall(forecast, onecall);
   if (!error) error = deserializeAirQuality(air, airPollution);
   if (error) fprintf(stderr, "Invalid weather data: %s\n", error.c_str());
+  received = onecall.current.dt;
+  provider = climaink::Provider::None;
   return !error;
+}
+
+// Neutral data, converted as the firmware does.
+static bool loadBoard(JsonVariantConst board)
+{
+  climaink::Forecast forecast;
+  climaink::AirData air;
+  if (!climaink::fromJson(board["forecast"], forecast))
+  {
+    fprintf(stderr, "Incomplete data of the board\n");
+    return false;
+  }
+  climaink::fromJson(board["air"], air); // can be missing
+  climaink::toOneCall(forecast, onecall);
+  climaink::toAirPollution(air, airPollution);
+  received = forecast.received;
+  provider = forecast.source;
+  return true;
 }
 
 static void drawDashboard(time_t now, JsonVariantConst indoor, const String &status,
@@ -162,6 +185,7 @@ bool loadScenario(const std::string &path, const std::string &weatherDirectory,
   }
   scenario.name = path.substr(path.find_last_of("/\\") + 1);
   scenario.name.erase(scenario.name.rfind('.'));
+  if (scenario.isBoard()) return loadBoard(scenario.data["board"]);
   // The original error screens need no data, the ClimaInk Dashboard does.
   const std::string weather = scenario.data["weather"] | "normal";
   return loadWeather(weatherDirectory + "/" + weather);
@@ -169,13 +193,15 @@ bool loadScenario(const std::string &path, const std::string &weatherDirectory,
 
 const owm_resp_onecall_t &scenarioForecast() { return onecall; }
 const owm_resp_air_pollution_t &scenarioAir() { return airPollution; }
+int64_t scenarioReceived() { return received; }
+climaink::Provider scenarioProvider() { return provider; }
 
 bool drawClassic(const Scenario &scenario, bool changed)
 {
   if (scenario.isError()) return drawErrorScreen(scenario.data["error"]);
   const JsonVariantConst partial = scenario.data["partial"];
   changed = changed && !partial.isNull();
-  time_t now = onecall.current.dt + (scenario.data["now_offset_s"] | 0);
+  time_t now = received + (scenario.data["now_offset_s"] | 0);
   if (changed) now += partial["after_s"] | 0;
   const String status = scenario.data["status"] | "";
   drawDashboard(now, changed ? partial["indoor"] : JsonVariantConst(scenario.data["indoor"]),

@@ -111,6 +111,16 @@ files are valid and reports them as **NOT RUN**.
 essential fields are refused, warnings do not accumulate, and a BUSY signal that never ends
 does not block the driver.
 
+### Weather providers
+
+`climaink-weather-test` checks the neutral data and the Open-Meteo parser: complete, chunked and
+truncated answers, missing values, wrong units, all the weather codes. `recorded/` contains real answers
+for a public place, from [Open-Meteo.com](https://open-meteo.com/), licence
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+To draw the data downloaded by the board see
+[DEVELOPMENT.md](../docs/DEVELOPMENT.md#real-data-in-the-simulator).
+
 ## Privacy
 
 `secrets.h` is never read: the build generates a replacement with public values.

@@ -277,10 +277,11 @@ void drawDays(Graphics &g, const DashboardData &data, const Texts &t, Units unit
       g.text(center, 158, amount, FONT_7pt8b, Align::Center);
     }
   }
-  if (data.forecastState == Freshness::Old)
-    g.tag(DAYS_X + COLUMN * DAYS / 2, 178,
-          String(t.forecast) + " " + ageText(data.forecastAge) + " " + t.old, FONT_8pt8b,
-          Align::Center);
+  if (data.forecastState != Freshness::Old) return;
+  if (*data.provider) g.text(DAYS_X, 178, data.provider, FONT_7pt8b);
+  g.tag(DAYS_X + COLUMN * DAYS / 2, 178,
+        String(t.forecast) + " " + ageText(data.forecastAge) + " " + t.old, FONT_8pt8b,
+        Align::Center);
 }
 
 void drawWarnings(Graphics &g, const DashboardData &data, const Texts &t, Units units)
@@ -290,8 +291,11 @@ void drawWarnings(Graphics &g, const DashboardData &data, const Texts &t, Units 
   if (!data.frost && !official)
   {
     g.surface.drawRect(x, STRIP_Y, w, STRIP_H, BLACK);
-    g.text(x + w / 2, base, usable(data) ? t.noWarnings : t.warningsUnavailable, FONT_9pt8b,
-           Align::Center);
+    g.text(x + w / 2, base,
+           !usable(data)         ? t.warningsUnavailable
+           : data.officialAlerts ? t.noWarnings
+                                 : t.noFrost,
+           FONT_9pt8b, Align::Center);
     return;
   }
   g.surface.fillRect(x, STRIP_Y, w, STRIP_H, BLACK);
@@ -350,16 +354,19 @@ void drawDetails(Graphics &g, const DashboardData &data, const Texts &t,
   if (usable(data))
   {
     const owm_daily_t &today = data.forecast->daily[dayIndex(data, data.now)];
-    sunrise = clockTime(today.sunrise);
-    sunset = clockTime(today.sunset);
+    if (today.sunrise) sunrise = clockTime(today.sunrise);
+    if (today.sunset) sunset = clockTime(today.sunset);
     const owm_current_t current = currentConditions(data);
     const float speed = current.wind_speed;
     const int from = current.wind_deg;
-    wind = String(std::lround(imperial ? meterspersecond_to_milesperhour(speed)
-                                       : meterspersecond_to_kilometersperhour(speed)));
-    windUnit = imperial ? "mph" : "km/h";
-    // 8 points: each one is 4 steps of the original table of 32.
-    direction = t.compass[((from % 360 + 360) % 360 * 2 + 45) / 90 % 8 * 4];
+    if (!std::isnan(speed))
+    {
+      wind = String(std::lround(imperial ? meterspersecond_to_milesperhour(speed)
+                                         : meterspersecond_to_kilometersperhour(speed)));
+      windUnit = imperial ? "mph" : "km/h";
+      // 8 points: each one is 4 steps of the original table of 32.
+      direction = t.compass[((from % 360 + 360) % 360 * 2 + 45) / 90 % 8 * 4];
+    }
   }
   drawDetail(g, 0, 0, wi_sunrise_48x48, t.sunrise, names, sunrise, "", "");
   drawDetail(g, 1, 0, wi_sunset_48x48, t.sunset, names, sunset, "", "");
@@ -474,6 +481,9 @@ void drawGraph(Graphics &g, const DashboardData &data, const Texts &t,
     if (i == 2) drawDots(g, x, TITLE - 10, x + 18, TITLE + 1);
     x -= 9;
   }
+  // With an old forecast this place is used by its age: see drawDays.
+  if (data.forecastState != Freshness::Old && *data.provider)
+    g.textFit(titleEnd, TITLE, x - titleEnd, data.provider, {&FONT_7pt8b, &FONT_6pt8b});
 
   // Five intervals, as in the original graph, multiples of the step also below zero. One
   // stays free above the line for the icons.
