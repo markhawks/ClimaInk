@@ -31,8 +31,15 @@ Based on upstream `lmarzen/esp32-weather-epd` at commit `c78ad15e`.
   humidity, European Air Quality Index (EAQI) and compact status bar. Icons without names,
   which an option restores, also in the Live Display Simulator. The other screens are
   placeholders.
-- Headless test of the firmware for a board without display and sensor, see
-  [DEVELOPMENT.md](DEVELOPMENT.md). Compiled, not run on the board yet.
+- Headless test of the firmware for a board without display and sensor, run on the board, see
+  [DEVELOPMENT.md](DEVELOPMENT.md).
+- Neutral weather data, common HTTPS download, Open-Meteo forecast and air quality, and the same
+  interfaces for OpenWeatherMap. Used by the headless test only: the firmware still uses the
+  original OpenWeatherMap functions.
+- Simulator: real data downloaded by the board, and tests of the Open-Meteo parser with damaged
+  answers.
+- Dashboard, in the simulator: name of the provider in small text, and "Official alerts not
+  available" instead of "No weather warnings" if there is no service of alerts.
 - Fixed a division by zero in the original outlook graph: without precipitation in the next
   24 hours the drawing practically never ended.
 - Weather answers without essential values are refused as incomplete. Missing feels like,
@@ -44,7 +51,7 @@ Based on upstream `lmarzen/esp32-weather-epd` at commit `c78ad15e`.
   [weather providers](research/WEATHER_PROVIDERS.md).
 - Decisions and [implementation plan](WEATHER_PROVIDER_PLAN.md) for the weather providers:
   neutral data model, Open-Meteo as the future default, separate providers for forecast, air
-  quality, history and alerts, no automatic change. Not implemented.
+  quality, history and alerts, no automatic change.
 - Requirements and design for power profiles, Wi-Fi modes, button, presence-aware
   display and persistent settings, see [ARCHITECTURE.md](ARCHITECTURE.md). Not implemented.
 - Session start and end procedures in `CLAUDE.md`, and [HANDOFF.md](HANDOFF.md).

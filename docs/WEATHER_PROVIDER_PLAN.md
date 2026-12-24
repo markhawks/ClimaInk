@@ -26,6 +26,11 @@ approved images of the simulator, pixel by pixel.
 | 8 | Comparison of the two providers for 7 days, then Open-Meteo as the default | Approval of the project owner |
 | 9 | ERA5 history, with M4 | One year at a time, saved, without mixed data sets |
 
+**Progress on 2026-12-24:** steps 1, 4 and 6 done. Step 2 is done with a conversion: the Dashboard
+receives neutral data converted to the original structures, so its drawing did not change. Step 3 is
+done for Open-Meteo, while OpenWeatherMap keeps its original download functions. Step 5 is in
+progress: results in [DEVELOPMENT.md](DEVELOPMENT.md#results-on-2026-12-24). Steps 7 to 9 are to be done.
+
 Classic stays on the original structures, filled by a conversion from the neutral model. In this way
 `renderer.cpp` stays close to upstream. Before step 5 it must also show `--` for wind, UV index,
 visibility and air quality when they are missing.

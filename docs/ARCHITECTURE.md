@@ -25,6 +25,10 @@ With the default settings the display updates every 30 minutes and pauses from
 | `src/config.cpp`, `include/config.h` | Pins, options, locale, units |
 | `src/client_utils.cpp` | Wi-Fi, NTP, HTTPS requests |
 | `src/api_response.cpp` | JSON parsing |
+| `src/weather.cpp` | Neutral weather data and conversions |
+| `src/open_meteo.cpp` | Open-Meteo requests and JSON parsing, without network |
+| `src/https_download.cpp` | HTTPS download with limits and repetitions |
+| `src/weather_providers.cpp` | Open-Meteo and OpenWeatherMap behind common interfaces |
 | `src/renderer.cpp` | Display setup and drawing |
 | `src/display_utils.cpp` | Battery, LED, icons, text helpers |
 
@@ -336,7 +340,8 @@ off, startup, midnight and daylight saving time.
 
 ## Decided: weather providers
 
-**Decisions of 2026-12-24, nothing implemented.** Analysis in
+**Decisions of 2026-12-24.** Implemented: neutral model, Open-Meteo forecast and air quality, used
+only by the headless test. Not implemented: settings, history, alerts, use in the firmware. Analysis in
 [WEATHER_PROVIDERS.md](research/WEATHER_PROVIDERS.md), steps in
 [WEATHER_PROVIDER_PLAN.md](WEATHER_PROVIDER_PLAN.md). Points marked *proposal* still need approval.
 

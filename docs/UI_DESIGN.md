@@ -124,13 +124,14 @@ hides the other.
 | Forecast missing | Any | "Frost risk not available", with the alerts if present |
 
 "No weather warnings" is allowed only if a service of official alerts has really answered.
-**The simulator does not draw the last two rows yet**: today it has only the alerts of
-OpenWeatherMap.
+The row "no service" is drawn with the data of the board. **The last row is not drawn yet**: without
+a forecast the area says "Warnings not available".
 
 #### Source of the data
 
 The Dashboard shows the attribution required by the provider in short form, for example
-"Open-Meteo.com" in the status bar (*proposal*, position to be drawn and approved). The complete
+"Open-Meteo.com": small text on the left of the legend of the graph or, with an old forecast, below the
+five days, next to its age (position to be approved). The complete
 texts are in the web interface. After an error the previous data stays, with its age: the provider
 never changes by itself.
 

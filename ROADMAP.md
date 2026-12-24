@@ -70,7 +70,8 @@ OpenWeatherMap as the weather provider.
 - [x] Evaluate Open-Meteo as an alternative to OpenWeatherMap
       ([analysis](docs/research/WEATHER_PROVIDERS.md))
 - [ ] Weather providers, see the [plan](docs/WEATHER_PROVIDER_PLAN.md): neutral data model,
-      Open-Meteo, separate settings, then Open-Meteo as the default after its tests
+      Open-Meteo, separate settings, then Open-Meteo as the default after its tests.
+      Done: model, HTTPS download, parser and first test on the board
 
 Development tool, to be authorized separately:
 
