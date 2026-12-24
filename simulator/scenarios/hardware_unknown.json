@@ -1,0 +1,24 @@
+{
+  "description": "Power, battery, trend and Wi-Fi without data",
+  "weather": "normal",
+  "layouts": [
+    "ClimaInk"
+  ],
+  "indoor": {
+    "temperature": 20.6,
+    "humidity": 48
+  },
+  "climaink": {
+    "power": "unknown",
+    "battery": -1,
+    "charge": "unknown",
+    "outdoor_battery": -1,
+    "trend": "unknown",
+    "wifi": "disabled"
+  },
+  "expect": {
+    "refreshes": [
+      "fast"
+    ]
+  }
+}

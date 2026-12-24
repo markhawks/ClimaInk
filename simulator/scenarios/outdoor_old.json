@@ -1,0 +1,25 @@
+{
+  "description": "Outdoor station: last message 20 minutes ago",
+  "weather": "normal",
+  "layouts": [
+    "ClimaInk"
+  ],
+  "indoor": {
+    "temperature": 20.6,
+    "humidity": 48
+  },
+  "climaink": {
+    "outdoor": {
+      "temperature": 3.8,
+      "humidity": 74,
+      "age_min": 20
+    },
+    "link": "weak",
+    "outdoor_battery": 12
+  },
+  "expect": {
+    "refreshes": [
+      "fast"
+    ]
+  }
+}

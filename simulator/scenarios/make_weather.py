@@ -30,6 +30,21 @@ DATASETS = {
                  (-4, 4)],
         "alerts": [("Allerta gelo", "Extreme low temperature")],
     },
+    "mild": {
+        "offset": 14, "feels_like": 0, "peak_pop": 0, "rain_code": 801,
+        "codes": [800, 801, 800, 803, 801, 800, 801, 803],
+        "days": [(9, 23), (10, 24), (8, 22), (11, 21), (12, 25), (10, 24), (9, 23),
+                 (11, 22)],
+        "alerts": [],
+    },
+    "hot": {
+        "offset": 38, "feels_like": 3, "peak_pop": 0.95, "rain_code": 500,
+        "codes": [800, 500, 800, 500, 500, 800, 801, 803],
+        "days": [(29, 45), (28, 44), (30, 46), (29, 43), (27, 42), (30, 45), (29, 44),
+                 (28, 43)],
+        "alerts": [("Severe thunderstorm and strong wind warning", "Thunderstorm"),
+                   ("Extreme high temperature warning", "Extreme high temperature")],
+    },
 }
 
 

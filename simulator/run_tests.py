@@ -21,10 +21,33 @@ EXPECTED = HERE / "expected"
 EVENTS = {"motion", "button", "gesture", "battery", "power", "charging"}
 
 
-def simulate(path, out):
+def simulate(path, out, options=()):
     out.mkdir(parents=True, exist_ok=True)
-    return subprocess.run([SIM, path, WEATHER, out], capture_output=True, text=True,
-                          timeout=60)
+    return subprocess.run([SIM, *options, path, WEATHER, out], capture_output=True,
+                          text=True, timeout=60)
+
+
+def compare(image, expected, diff, update):
+    """Return a list with the error, if the image is not the approved one."""
+    if update:
+        expected.parent.mkdir(exist_ok=True)
+        shutil.copy(image, expected)
+    diff.parent.mkdir(parents=True, exist_ok=True)
+    diff.unlink(missing_ok=True)
+    result = subprocess.run([SIM, "--compare", image, expected, diff],
+                            capture_output=True, text=True, timeout=60)
+    return [f"image: {result.stdout.strip()}, see {diff}"] if result.returncode else []
+
+
+def check_climaink(path, update):
+    """The ClimaInk Dashboard: one refresh, no problems, approved image."""
+    out = OUT / "climaink"
+    result = simulate(path, out, ("--layout", "ClimaInk"))
+    if result.returncode or not result.stdout.startswith("refresh fast "):
+        return [f"exit code {result.returncode}\n{result.stdout}{result.stderr}"], ""
+    image = path.stem + ".png"
+    return compare(out / image, EXPECTED / "climaink" / image,
+                   OUT / "diff/climaink" / image, update), result.stdout.split("(")[0].strip()
 
 
 def check(path, update):
@@ -59,15 +82,8 @@ def check(path, update):
         errors.append("the image changes between two runs")
 
     if expect.get("compare", True):
-        if update and not errors:
-            shutil.copy(OUT / image, EXPECTED / image)
-        diff = OUT / "diff" / image
-        diff.parent.mkdir(exist_ok=True)
-        diff.unlink(missing_ok=True)
-        compared = subprocess.run([SIM, "--compare", OUT / image, EXPECTED / image, diff],
-                                  capture_output=True, text=True, timeout=60)
-        if compared.returncode:
-            errors.append(f"image: {compared.stdout.strip()}, see {diff}")
+        errors += compare(OUT / image, EXPECTED / image, OUT / "diff" / image,
+                          update and not errors)
     return errors, ", ".join(f"{r[1]} {r[2]} px" for r in refreshes)
 
 
@@ -93,13 +109,16 @@ def check_future(path):
 
 def main():
     update = "--update" in sys.argv[1:]
-    current = sorted((HERE / "scenarios").glob("*.json"))
+    scenarios = sorted((HERE / "scenarios").glob("*.json"))
+    # Some scenarios have data that Classic does not show.
+    current = [p for p in scenarios if "layouts" not in json.loads(p.read_text())]
     future = sorted((HERE / "scenarios/future").glob("*.json"))
     EXPECTED.mkdir(exist_ok=True)
     OUT.mkdir(exist_ok=True)
     failed = 0
     with ThreadPoolExecutor() as pool:
         jobs = [(p, "ok", pool.submit(check, p, update)) for p in current]
+        jobs += [(p, "ClimaInk", pool.submit(check_climaink, p, update)) for p in scenarios]
         jobs += [(p, "NOT RUN", pool.submit(check_future, p)) for p in future]
         for path, label, job in jobs:
             errors, note = job.result()
@@ -107,12 +126,12 @@ def main():
             print(f"{'FAILED' if errors else label:8} {path.stem:24} {note}")
             for error in errors:
                 print("         " + error.replace("\n", "\n         "))
-    names = {p.stem for p in current}
-    for image in EXPECTED.glob("*.png"):
-        if image.stem not in names:
+    for image in EXPECTED.rglob("*.png"):
+        known = current if image.parent == EXPECTED else scenarios
+        if image.stem not in {p.stem for p in known}:
             print(f"FAILED   {image.name}: approved image without a scenario")
             failed += 1
-    print(f"\n{len(current)} scenarios run, {len(future)} future scenarios valid but not "
+    print(f"\n{len(current)} Classic and {len(scenarios)} ClimaInk scenarios run, {len(future)} future scenarios valid but not "
           f"run, {failed} failed")
     return 1 if failed else 0
 

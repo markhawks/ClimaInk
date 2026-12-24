@@ -1,0 +1,25 @@
+{
+  "description": "Longest texts: city, two alerts, three-digit values",
+  "weather": "hot",
+  "layouts": [
+    "ClimaInk"
+  ],
+  "indoor": {
+    "temperature": -12.8,
+    "humidity": 100
+  },
+  "climaink": {
+    "city": "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch",
+    "outdoor": {
+      "temperature": -23.8,
+      "humidity": 100,
+      "age_min": 29
+    },
+    "battery": 100
+  },
+  "expect": {
+    "refreshes": [
+      "fast"
+    ]
+  }
+}

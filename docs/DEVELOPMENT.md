@@ -94,6 +94,9 @@ A second job, on Ubuntu only, runs the display simulator tests with memory check
 the images as the `simulator-images` artifact. It passed on GitHub at commit
 `df94b26d`.
 
+At `df94b26d` Ubuntu and Windows passed too. macOS has no result: GitHub cancelled the job twice
+after 15 minutes in the queue, without starting it.
+
 CI does not test the hardware.
 
 ## Display simulator

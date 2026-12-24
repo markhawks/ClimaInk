@@ -5,6 +5,13 @@
     "temperature": 17.2,
     "humidity": 35
   },
+  "climaink": {
+    "outdoor": {
+      "temperature": -6.3,
+      "humidity": 81
+    },
+    "trend": "steady"
+  },
   "expect": {
     "refreshes": [
       "fast"

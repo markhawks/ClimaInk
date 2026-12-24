@@ -1,0 +1,24 @@
+{
+  "description": "Outdoor station: no messages for 45 minutes",
+  "weather": "normal",
+  "layouts": [
+    "ClimaInk"
+  ],
+  "indoor": {
+    "temperature": 20.6,
+    "humidity": 48
+  },
+  "climaink": {
+    "outdoor": {
+      "temperature": 3.8,
+      "humidity": 74,
+      "age_min": 45
+    },
+    "outdoor_battery": -1
+  },
+  "expect": {
+    "refreshes": [
+      "fast"
+    ]
+  }
+}

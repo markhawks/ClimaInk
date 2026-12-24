@@ -23,12 +23,14 @@ AQI    := $(FIRMWARE)/lib/pollutant-concentration-to-aqi
 # Real sources, compiled without changes. Links avoid spaces in the paths.
 FIRMWARE_SRC := renderer display_utils api_response locale _strftime conversions config
 CORE_SRC     := WString Print Stream
+CLIMAINK := build/climaink_data.o build/climaink/dashboard.o build/climaink/graphics.o \
+            build/climaink/texts_en_GB.o
 OBJ := $(FIRMWARE_SRC:%=build/fw_%.o) $(CORE_SRC:%=build/core_%.o) \
        build/stdlib_noniso.o build/aqi.o build/Adafruit_GFX.o \
        build/GxEPD2_EPD.o build/GxEPD2_750_GDEY075T7.o \
-       build/scenario.o build/uc8179.o build/arduino_host.o
-VIEWER := build/viewer.o build/screens.o
-PROGRAMS := build/main.o build/test_viewer.o build/live.o build/ui_text.o
+       $(CLIMAINK) build/screens.o build/scenario.o build/uc8179.o build/arduino_host.o
+VIEWER := build/viewer.o
+PROGRAMS := build/main.o build/test_viewer.o build/test_dashboard.o build/live.o build/ui_text.o
 
 # build/include comes first: its secrets.h hides the private one.
 # char is unsigned on ESP32: fonts and accented letters depend on it.
@@ -55,14 +57,17 @@ all: build/climaink-sim build/weather/ready
 run: all
 	mkdir -p out
 	./build/climaink-sim scenarios/$(SCENARIO).json build/weather out
+	mkdir -p out/climaink
+	./build/climaink-sim --layout ClimaInk scenarios/$(SCENARIO).json build/weather out/climaink
 
 # The window: make live, or make live SCENARIO=frost
 live: build/climaink-live build/weather/ready
 	./build/climaink-live --scenario $(SCENARIO)
 
-test: all build/climaink-viewer-test
+test: all build/climaink-viewer-test build/climaink-dashboard-test
 	$(PYTHON) run_tests.py
 	./build/climaink-viewer-test .
+	./build/climaink-dashboard-test .
 
 # The window with real SDL events, without a screen.
 test-live: all build/climaink-live
@@ -81,7 +86,7 @@ build/climaink-sim: build/main.o $(OBJ)
 	$(CXX) $(FLAGS) $^ -lpng -o $@
 
 build/ready: Makefile
-	mkdir -p build/include
+	mkdir -p build/include build/climaink
 	ln -sfn $(abspath $(LIBDEPS)) build/libs
 	ln -sfn "$(abspath $(LIBDEPS))/Adafruit GFX Library/src" build/gfx
 	printf '%s\n' '// Generated public values: the private secrets.h is never read.' \
@@ -90,6 +95,9 @@ build/ready: Makefile
 	touch $@
 
 build/climaink-viewer-test: build/test_viewer.o $(VIEWER) $(OBJ)
+	$(CXX) $(FLAGS) $^ -lpng -o $@
+
+build/climaink-dashboard-test: build/test_dashboard.o $(OBJ)
 	$(CXX) $(FLAGS) $^ -lpng -o $@
 
 build/climaink-live: build/live.o build/ui_text.o $(VIEWER) $(OBJ)

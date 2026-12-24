@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "screens.h"
+#include "climaink_data.h"
 #include "config.h"
 #include "renderer.h"
 #include FONT_HEADER
@@ -12,7 +13,7 @@ const char *layoutName(Layout layout)
 const std::vector<Screen> &screensOf(Layout layout)
 {
   static const std::vector<Screen> classic = {{"Dashboard", false}};
-  static const std::vector<Screen> climaInk = {{"Dashboard", true},
+  static const std::vector<Screen> climaInk = {{"Dashboard", false},
                                                {"Weather Outlook", true},
                                                {"Climate Observatory", true},
                                                {"Garden Monitor", true}};
@@ -52,6 +53,18 @@ bool drawScreen(Layout layout, int screen, const Scenario &scenario)
 {
   if (layout == Layout::Classic) return drawClassic(scenario, true);
   const auto &screens = screensOf(layout);
+  if (screen == 0)
+  {
+    climaink::DashboardData data = dashboardData(scenario, true);
+    data.screens = screens.size();
+    do
+    {
+      climaink::Graphics graphics(display);
+      climaink::drawDashboard(graphics, data, climaink::textsEnGB(),
+                              climaink::Units::Metric);
+    } while (display.nextPage());
+    return true;
+  }
   drawPlaceholder(screens[screen].name,
                   std::to_string(screen + 1) + "/" + std::to_string(screens.size()),
                   scenario.name);

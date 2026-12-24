@@ -47,8 +47,8 @@ OpenWeatherMap as the weather provider.
 - [ ] Multifunction button: next screen, maintenance mode, configuration portal
 - [ ] ClimaInk Dashboard as the default layout, original layout kept as Classic
       ([design](docs/UI_DESIGN.md))
-- [ ] Language (British English by default, Italian), date format, units (metric by default, imperial) and
-      location selectable at runtime
+- [ ] Language (British English by default, Italian), date format, units (metric by default,
+      imperial) and location selectable at runtime
 - [ ] Explicit indication of offline sensors and old data
 - [ ] Status indicators: power, battery, Wi-Fi, ESP-NOW link, outdoor battery
 - [ ] Presence-aware display with the HC-SR501: updates at most every 5 minutes with
@@ -57,6 +57,8 @@ OpenWeatherMap as the weather provider.
       rendering separated
 - [ ] Partial and complete refresh counters
 - [ ] Complete (slow) refresh: driver change postponed until the panel is identified.
+- [ ] Classic: correct the division by zero in the graph when no precipitation is forecast,
+      if authorized
 - [ ] Maintenance mode, 15 minutes by default, and protection of web access
 - [ ] Persistent settings in NVS
 - [ ] Basic web interface: status, Wi-Fi, language, units, location, layout, power profiles,
@@ -75,6 +77,8 @@ Development tool, to be authorized separately:
 - [ ] Simulator: presence and battery events, together with their modules
 - [x] Live Display Simulator, Standalone mode on Linux: SDL window with navigation, zoom,
       full screen, virtual refresh and PNG export ([requirements](docs/LIVE_SIMULATOR.md))
+- [ ] ClimaInk Dashboard in the simulator: provisional first version drawn and tested, visual
+      approval pending
 - [ ] Live Display Simulator on Windows and macOS
 - [ ] Hardware Live mode with a Developer firmware, after M1 and with `DisplayScheduler`
 - [ ] Graphic test mode, virtual display only

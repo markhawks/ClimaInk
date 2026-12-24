@@ -1,0 +1,25 @@
+{
+  "description": "No warnings, no precipitation",
+  "weather": "mild",
+  "layouts": [
+    "ClimaInk"
+  ],
+  "indoor": {
+    "temperature": 22.4,
+    "humidity": 51
+  },
+  "climaink": {
+    "outdoor": {
+      "temperature": 18.1,
+      "humidity": 55
+    },
+    "trend": "steady",
+    "charge": "charged",
+    "battery": 100
+  },
+  "expect": {
+    "refreshes": [
+      "fast"
+    ]
+  }
+}

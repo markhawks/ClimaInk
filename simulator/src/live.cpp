@@ -309,11 +309,14 @@ private:
          [this] { toggleFullscreen(); });
 
     y = (TOP + 26) * s;
+    const int count = std::max(1, int(viewer.scenarios().size()));
+    // Rows become lower when there are many, to leave room for the counters.
+    const float row = std::clamp((height - y - 110 * s) / count, 17 * s, 25 * s);
     for (int i = 0; i < int(viewer.scenarios().size()); ++i)
     {
-      add(right + 4 * s, y, (SIDE - 10) * s, 23 * s, viewer.scenarios()[i],
-          i == viewer.scenario(), [this, i] { viewer.selectScenario(i); });
-      y += 25 * s;
+      add(right + 4 * s, y, (SIDE - 10) * s, row - s, viewer.scenarios()[i],
+          i == viewer.scenario(), [this, i] { viewer.selectScenario(i); }, viewer.available(i));
+      y += row;
     }
     counters = {right + 8 * s, y + 24 * s};
   }
@@ -333,8 +336,11 @@ private:
       for (int y = 0; y < EPD_H; ++y)
       {
         auto *row = reinterpret_cast<Uint32 *>(static_cast<Uint8 *>(pixels) + y * pitch);
-        for (int x = 0; x < EPD_W; ++x) row[x] = 
-          image[y * Uc8179::STRIDE + x / 8] & (0x80 >> (x % 8)) ? 0xFFFFFF : 0;
+        for (int x = 0; x < EPD_W; ++x)
+        {
+          const bool white = image[y * Uc8179::STRIDE + x / 8] & (0x80 >> (x % 8));
+          row[x] = white ? 0xFFFFFF : 0;
+        }
       }
       SDL_UnlockTexture(texture);
     }
@@ -459,7 +465,7 @@ bool runActions(App &app, Viewer &viewer, const std::string &actions)
 
 int main(int argc, char **argv)
 {
-  std::string scenario = "normal", layout = "Classic", actions, shot;
+  std::string scenario = "normal", layout = "ClimaInk", actions, shot;
   bool batch = false;
   for (int i = 1; i < argc; ++i)
   {
@@ -486,6 +492,7 @@ int main(int argc, char **argv)
   // The program is in simulator/build/.
   Viewer viewer(std::string(SDL_GetBasePath()) + "..");
   const bool climaInk = layout == layoutName(Layout::ClimaInk);
+  if (climaInk) viewer.selectLayout(Layout::ClimaInk);
   if ((!climaInk && layout != layoutName(Layout::Classic)) ||
       !viewer.selectScenario(scenario))
   {
@@ -494,7 +501,6 @@ int main(int argc, char **argv)
     return 2;
   }
 
-  if (climaInk) viewer.selectLayout(Layout::ClimaInk);
 
   SDL_Window *window = nullptr;
   SDL_Renderer *renderer = nullptr;

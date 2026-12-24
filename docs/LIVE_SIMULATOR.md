@@ -6,8 +6,8 @@ Window to browse the ClimaInk screens on the computer, described in
 
 | Part | Status on 2026-12-24 |
 |---|---|
-| Standalone mode on Linux | **Implemented**, tested by the project owner on 2026-12-24 |
-| ClimaInk screens | Placeholders, marked as such in the image |
+| Standalone mode on Linux | **Implemented**. Manual test by the project owner passed on 2026-12-24 |
+| ClimaInk screens | Dashboard, provisional and not approved yet. The other three are placeholders, marked as such in the image |
 | Windows and macOS | Not tried |
 | Hardware Live, graphic test mode | Not implemented |
 
@@ -76,6 +76,8 @@ The separation is a rule of the program structure, not only of its appearance:
   can reserve `F11`.
 - A number always means the same screen. Screens not implemented yet show a placeholder,
   marked in the image itself and without weather values.
+- The window opens with the ClimaInk layout. Scenarios with data only for ClimaInk are gray
+  in Classic.
 - With one screen, as in Classic, the arrows have no effect and the window says so.
 
 **Zoom.** 1x, 2x, 3x and fit to window, always without smoothing. With 1x, 2x and 3x every
@@ -235,8 +237,8 @@ tested only on Linux:
 the firmware.
 
 1. Done: window on Linux with Classic, zoom, full screen, PNG, virtual refresh.
-2. Done with placeholders: navigation. The ClimaInk screens replace them one at a time in
-   `simulator/src/screens.cpp`.
+2. Done: navigation, with the Dashboard and three placeholders. The other screens replace
+   them one at a time in `simulator/src/screens.cpp`.
 3. Build and start on Windows and macOS in CI.
 4. Hardware Live, after M1 and together with `DisplayScheduler`, in M2.
 5. Graphic test mode.

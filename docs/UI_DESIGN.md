@@ -1,7 +1,7 @@
 # User interface design
 
-**Requirements registered on 2026-12-24. Nothing described here is implemented.** The
-current firmware still draws the original dashboard.
+**Requirements registered on 2026-12-24.** The first version of the Dashboard exists in the
+simulator only. The firmware still draws the original dashboard.
 
 Points marked *proposal* are not requirements and need the project owner's approval.
 
@@ -52,26 +52,17 @@ display is not in standby.
 
 ### Dashboard
 
-*Proposal*, 800x480, to be verified with the simulator:
+**Provisional first graphic version, not approved yet.** The simulator draws it with invented
+data. It is not in the firmware.
 
-```text
-+------------------------------------------------------------------------------+
-| City (Province)                                   Updated Thu 24 Dec, 10:05  |  header
-+--------------------------------------+---------------------------------------+
-|  [current     OUTDOOR    INDOOR      |   Thu    Fri    Sat    Sun    Mon     |
-|   weather      4.2 C      20.6 C     |   [ ]    [ ]    [ ]    [ ]    [ ]     |  now and
-|   icon]        72 %       48 %       |   9|-1   7|2    6|0    2|-3   3|-4    |  five days
-+--------------------------------------+---------------------------------------+
-| ! FROST WARNING   minimum -3 C expected Fri 06:00                            |  alert
-+-----------------------------+------------------------------------------------+
-| Sunrise 07:52  Sunset 16:48 |  temperature and precipitation                 |
-| Wind    13 km/h NW          |                                                |
-| Pressure 1018 hPa, rising   |            next 12 hours                       |  details and
-| Air quality 19, very low    |                                                |  graph
-+-----------------------------+------------------------------------------------+
-| [USB] [battery 80% +]  [Wi-Fi good]  [ESP-NOW good] [outdoor bat. 65%]   1/4 |  status bar
-+------------------------------------------------------------------------------+
-```
+![ClimaInk Dashboard](../simulator/expected/climaink/normal.png)
+
+All the cases, such as offline sensors and old forecasts, are in
+[simulator/expected/climaink/](../simulator/expected/climaink/). Those images are only a
+reference for the automatic tests: they change if the project owner asks for a different
+layout. The code is in
+`simulator/src/climaink/`. It depends only on the firmware headers and receives the data and
+the drawing surface as parameters, to be moved to the firmware later.
 
 | Element | Source | Notes |
 |---|---|---|
@@ -82,12 +73,20 @@ display is not in standby.
 | 12-hour graph | Forecast service | Temperature and precipitation |
 | Five-day forecast | Forecast service | Icon, maximum, minimum, precipitation |
 | Sunrise, sunset, wind | Forecast service | |
-| Air quality | Air pollution service | Scale selected by the locale: European for Italian |
-| Frost warning | ClimaInk calculation, M5 | Area empty without warnings. Official alerts of the weather service can use it before M5 |
+| Air quality | Air pollution service | Provisional: European scale, independent of the language. British English would select the British one. **Decision open** |
+| Frost warning | ClimaInk calculation, M5 | The simulator uses a preview: lowest forecast temperature of the next 24 hours, if 0 °C or less. Without warnings the area says so |
+| Official alerts | Forecast service | Next to the frost warning, in the language of the service. Only the first one, with the total number |
 
-*Proposal:* if the outdoor station is offline, the forecast temperature may be shown in its
-place only with the label "forecast", so that measured and estimated values are never
-confused.
+If the outdoor station is offline, its temperature is `--` and the forecast one is next to it,
+with the label "Forecast": measured and estimated values are never confused (*proposal*).
+
+With an old forecast, the icon, the wind and the graph start from the current hour, not from
+the hour of the download.
+
+**Texts.** Each text uses the largest font that fits its space. A test draws every scenario
+in metric and imperial units and fails if a text is shortened, leaves the screen or is less
+than 2 pixels from another element. The text of an official alert is free: if it is too long
+even for the smallest font, it ends with "...".
 
 ### Status indicators
 
@@ -274,9 +273,9 @@ The simulator can validate the new screens before the display arrives. *Proposal
 to be authorized:
 
 1. Classic images in English and Italian, metric and imperial.
-2. Draft of the Dashboard with the existing scenarios.
-3. New scenarios: offline outdoor station, weak links, unknown battery, long names,
-   warnings in both languages.
+2. Done, to be approved: Dashboard in British English with metric units, and scenarios for
+   offline outdoor station, weak links, unknown battery and long names.
+3. Italian texts and warnings in both languages.
 4. The other screens, when their data is available.
 
 Long texts are the main risk for the layout: Italian labels are often longer than the
@@ -284,9 +283,10 @@ English ones.
 
 ## Decisions needed
 
-1. Dashboard layout, after a draft in the simulator.
-2. Limits for old and offline data.
-3. ESP-NOW quality from received messages.
-4. Screens hidden until their data exists.
-5. The earlier requirements included a screen for indoor comfort, which is not among the
+1. Approval of the provisional Dashboard drawn in the simulator.
+2. Air quality scale: European, used now, or British, as in the original British English file.
+3. Limits for old and offline data.
+4. ESP-NOW quality from received messages.
+5. Screens hidden until their data exists.
+6. The earlier requirements included a screen for indoor comfort, which is not among the
    four. Proposed: include it in the Dashboard with a comfort indication.

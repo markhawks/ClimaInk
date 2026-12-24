@@ -30,7 +30,8 @@ STEPS = [
 def main():
     env = dict(os.environ, SDL_VIDEODRIVER="dummy")
     result = subprocess.run(
-        [HERE / "build/climaink-live", "--run", ",".join(a for a, _ in STEPS)],
+        [HERE / "build/climaink-live", "--layout", "Classic", "--run",
+         ",".join(a for a, _ in STEPS)],
         capture_output=True, text=True, timeout=120, env=env)
     lines = [line for line in result.stderr.splitlines() if " -> " in line]
     failed = result.returncode != 0 or len(lines) != len(STEPS)

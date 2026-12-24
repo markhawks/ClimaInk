@@ -162,10 +162,13 @@ bool loadScenario(const std::string &path, const std::string &weatherDirectory,
   }
   scenario.name = path.substr(path.find_last_of("/\\") + 1);
   scenario.name.erase(scenario.name.rfind('.'));
-  if (scenario.isError()) return true;
-  const std::string weather = scenario.data["weather"] | "";
+  // The original error screens need no data, the ClimaInk Dashboard does.
+  const std::string weather = scenario.data["weather"] | "normal";
   return loadWeather(weatherDirectory + "/" + weather);
 }
+
+const owm_resp_onecall_t &scenarioForecast() { return onecall; }
+const owm_resp_air_pollution_t &scenarioAir() { return airPollution; }
 
 bool drawClassic(const Scenario &scenario, bool changed)
 {

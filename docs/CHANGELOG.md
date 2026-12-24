@@ -25,8 +25,9 @@ Based on upstream `lmarzen/esp32-weather-epd` at commit `c78ad15e`.
 - User interface requirements in [UI_DESIGN.md](UI_DESIGN.md): layouts, four screens,
   languages, units and location. Not implemented.
 - [Live Display Simulator](LIVE_SIMULATOR.md), Standalone mode on Linux: SDL3 window with
-  navigation, scenarios, zoom, full screen, PNG and virtual refresh counters. ClimaInk screens
-  are placeholders.
+  navigation, scenarios, zoom, full screen, PNG and virtual refresh counters.
+- Provisional first version of the ClimaInk Dashboard, not approved yet, in the simulator only: British English, metric
+  units, old and offline data marked. The other screens are placeholders.
 - Research documents: [e-paper refresh](research/EPAPER.md) and
   [display simulator](research/DISPLAY_SIMULATOR.md).
 - Requirements and design for power profiles, Wi-Fi modes, button, presence-aware
@@ -64,5 +65,7 @@ changes.
   [HARDWARE.md](HARDWARE.md)). The ClimaInk firmware has not run on it yet.
 - ESP32-S3 supports 2.4 GHz Wi-Fi only. This is a hardware limit.
 - The GPIO map, HAT revision and panel version are provisional.
+- `drawOutlookGraph()` divides by zero when no precipitation is forecast. On Linux it blocks
+  the simulator with Classic. The effect on the ESP32 has not been verified.
 - Partial refresh must be evaluated on hardware. The clock was removed from
   the requirements to protect the panel, see [EPAPER.md](research/EPAPER.md).

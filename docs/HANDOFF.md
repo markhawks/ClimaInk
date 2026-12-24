@@ -28,15 +28,18 @@ original firmware was saved before the upload, see [BACKUP.md](BACKUP.md).
 - Credentials in `secrets.h`, ignored by Git.
 - Hardware diagnostics tool in `diagnostics/`.
 - CI for all environments and the diagnostics: **successful on Linux, Windows and
-  macOS** at commit `54dde31a`, see [DEVELOPMENT.md](DEVELOPMENT.md). At `df94b26d` Linux and
-  Windows pass. The macOS job never started, for lack of GitHub machines: result pending.
+  macOS** at commit `54dde31a`, see [DEVELOPMENT.md](DEVELOPMENT.md). For `df94b26d` see
+  the results below.
 - Research on [e-paper refresh](research/EPAPER.md).
 - Linux display simulator: 14 scenarios pass, also with memory checks, see the
   [report](research/DISPLAY_SIMULATOR.md). The CI job passed on GitHub.
 - Out-of-bounds writes in `drawOutlookGraph()` corrected.
-- Requirements of the new user interface in [UI_DESIGN.md](UI_DESIGN.md). Not implemented.
+- Requirements of the new user interface in [UI_DESIGN.md](UI_DESIGN.md).
 - [Live Display Simulator](LIVE_SIMULATOR.md), Standalone mode on Linux. Automatic tests
-  pass, also with memory checks, and the owner tested it by hand on 2026-12-24.
+  pass, also with memory checks. **Manual test by the owner: passed** on 2026-12-24, with the
+  original dashboard and the placeholders.
+- **Provisional** first graphic version of the ClimaInk Dashboard, in the simulator only.
+  Automatic tests pass, but **the owner has not approved its appearance yet**.
 - Central GPIO table in [HARDWARE.md](HARDWARE.md).
 - Requirements for power profiles, Wi-Fi modes, button and NVS settings, documented in
   [ARCHITECTURE.md](ARCHITECTURE.md). Not implemented.
@@ -54,6 +57,25 @@ Builds on 2026-12-23, without `secrets.h`, all successful:
 | `firebeetle32` | 19.9% | 46.4% |
 | `freenove_esp32s3_n16r8` | 31.9% | 21.5% |
 | Diagnostics | 28.6% | 11.8% |
+
+Simulator tests on 2026-12-24, all passed, also with AddressSanitizer and
+UndefinedBehaviorSanitizer:
+
+| Test | Result |
+|---|---|
+| Classic, 14 scenarios against the approved images | PASS, images unchanged |
+| ClimaInk Dashboard, 20 scenarios against the provisional images | PASS |
+| Dashboard layout, 20 scenarios in metric and imperial units | PASS, 40 layouts |
+| Logic of the Live Display Simulator | PASS |
+| Window, 29 simulated actions | PASS |
+| Live Display Simulator, manual test by the owner | PASS |
+| Dashboard, visual approval by the owner | **Pending** |
+| 9 future scenarios for presence and battery | Not run, only the files are checked |
+
+GitHub Actions at `df94b26d`, the last pushed commit: Ubuntu, Windows and simulator passed.
+**macOS has no result**: GitHub cancelled the job twice after 15 minutes in the queue, without
+running any step, so the whole run is marked as failed. The later local commits have never run
+in CI.
 
 Hardware tests, details in [HARDWARE.md](HARDWARE.md):
 
@@ -104,7 +126,8 @@ On `develop`. The commits up to `df94b26d` are on `origin`. `main` is unchanged:
 | `27c0498c` | Fix in the outlook graph |
 | `df94b26d` | Simulator scenarios, tests and CI job |
 | `c42ecf2a` | User interface and Live Display Simulator requirements (local) |
-| Next one | Live Display Simulator, Standalone mode (local) |
+| `e58a2ee4` | Live Display Simulator, Standalone mode (local) |
+| Next one | ClimaInk Dashboard, provisional first version, and this file (local) |
 
 Use `git log origin/develop..develop` to list commits not pushed yet.
 
@@ -124,23 +147,34 @@ Use `git log origin/develop..develop` to list commits not pushed yet.
    postponed until the panel is identified.
 8. The HC-SR501 is compatible according to its datasheet, but its output must be measured
    before connecting it, see [HARDWARE.md](HARDWARE.md).
+9. `drawOutlookGraph()` in `platformio/src/renderer.cpp` divides by zero when no
+   precipitation is forecast in the hours of the graph: `precipBoundMax` is zero and the height
+   of the bars is not a valid number. On Linux the drawing loop is almost endless and blocks the
+   simulator. UndefinedBehaviorSanitizer reports it. The effect on the ESP32 has not been
+   verified. It comes from upstream and is **not corrected**: it needs authorization and a
+   separate commit. Until then the `mild` scenario is not available in Classic.
+10. No CI result on macOS for `df94b26d`.
 
 ESP32-S3 supports 2.4 GHz Wi-Fi only.
 
 ## Next activities, by priority
 
-1. Draft of the ClimaInk Dashboard in the Live Display Simulator, if authorized.
-   Answer the "Decisions needed" in [UI_DESIGN.md](UI_DESIGN.md).
-2. Send the [questions](research/VENDOR_QUESTIONS.md) to Waveshare and Good Display.
-3. Confirm the points "Still open" in [ARCHITECTURE.md](ARCHITECTURE.md).
-4. Propose the `drawOutlookGraph()` correction to the upstream project, if authorized.
-5. On delivery: check HAT revision and panel label, wire and test the BME280, then
+1. Visual approval of the provisional ClimaInk Dashboard: `make -C simulator live`. Apply the
+   requested changes, then approve the images in `simulator/expected/climaink/`.
+2. Decide the air quality scale, European or British, and the other "Decisions needed" in
+   [UI_DESIGN.md](UI_DESIGN.md).
+3. Correct the division by zero in the Classic graph, if authorized, in a separate commit.
+4. Push the local commits, if authorized, and check the CI, macOS included.
+5. Send the [questions](research/VENDOR_QUESTIONS.md) to Waveshare and Good Display.
+6. Confirm the points "Still open" in [ARCHITECTURE.md](ARCHITECTURE.md).
+7. Propose the `drawOutlookGraph()` corrections to the upstream project, if authorized.
+8. On delivery: check HAT revision and panel label, wire and test the BME280, then
    the Waveshare display with a full refresh.
-6. Run the complete ClimaInk firmware cycle and close M1.
-7. M2: event-driven runtime and Wi-Fi configuration through a web portal.
-8. Later: evaluate Open-Meteo as an alternative to OpenWeatherMap.
+9. Run the complete ClimaInk firmware cycle and close M1.
+10. M2: event-driven runtime and Wi-Fi configuration through a web portal.
+11. Later: evaluate Open-Meteo as an alternative to OpenWeatherMap.
 
-Points 7 and 8 start only after M1 has been validated.
+Points 10 and 11 start only after M1 has been validated.
 
 ## Waiting for delivery
 

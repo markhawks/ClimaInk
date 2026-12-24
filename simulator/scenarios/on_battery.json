@@ -1,0 +1,24 @@
+{
+  "description": "Power failure: low battery, weak Wi-Fi, fair ESP-NOW link",
+  "weather": "normal",
+  "layouts": [
+    "ClimaInk"
+  ],
+  "indoor": {
+    "temperature": 20.6,
+    "humidity": 48
+  },
+  "climaink": {
+    "power": "battery",
+    "battery": 18,
+    "charge": "discharging",
+    "link": "fair",
+    "trend": "falling"
+  },
+  "expect": {
+    "refreshes": [
+      "fast"
+    ]
+  },
+  "rssi": -78
+}

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "viewer.h"
 #include <filesystem>
+#include <fstream>
 #include "config.h"
 #include "renderer.h"
 
@@ -21,11 +22,23 @@ Viewer::Viewer(const std::string &directory) : directory(directory)
     if (entry.path().extension() == ".json") names.push_back(entry.path().stem().string());
   }
   std::sort(names.begin(), names.end());
+  for (const std::string &name : names)
+  {
+    JsonDocument data;
+    std::ifstream input(directory + "/scenarios/" + name + ".json");
+    deserializeJson(data, input);
+    climaInkOnly.push_back(!data["layouts"].isNull());
+  }
 }
 
 bool Viewer::selectScenario(int index)
 {
   if (index < 0 || index >= int(names.size())) return false;
+  if (!available(index))
+  {
+    text = names[index] + " is only for the ClimaInk layout";
+    return false;
+  }
   Scenario next;
   if (!loadScenario(directory + "/scenarios/" + names[index] + ".json",
                     directory + "/build/weather", next))
@@ -50,7 +63,13 @@ bool Viewer::selectScenario(const std::string &name)
 void Viewer::stepScenario(int step)
 {
   const int count = names.size();
-  if (count) selectScenario((currentScenario + step + count) % count);
+  for (int i = 1; i <= count; ++i)
+  {
+    const int next = ((currentScenario + step * i) % count + count) % count;
+    if (!available(next)) continue;
+    selectScenario(next);
+    return;
+  }
 }
 
 void Viewer::selectLayout(Layout layout)
@@ -58,9 +77,11 @@ void Viewer::selectLayout(Layout layout)
   if (layout == currentLayout) return;
   currentLayout = layout;
   currentScreen = 0;
+  const bool changed = currentScenario >= 0 && !available(currentScenario);
+  if (changed) selectScenario("normal");
+  else redraw();
   text = std::string("Layout: ") + layoutName(layout);
-  if (screens()[0].placeholder) text += ", placeholders only";
-  redraw();
+  if (changed) text += ". The previous scenario is only for ClimaInk";
 }
 
 void Viewer::step(int direction)

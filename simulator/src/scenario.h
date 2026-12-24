@@ -4,6 +4,7 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <string>
+#include "api_response.h"
 #include "uc8179.h"
 
 struct Scenario
@@ -18,6 +19,10 @@ struct Scenario
 // Reads the scenario and its weather data. Only one scenario is loaded at a time.
 bool loadScenario(const std::string &path, const std::string &weatherDirectory,
                   Scenario &scenario);
+
+// Weather data of the scenario loaded last.
+const owm_resp_onecall_t &scenarioForecast();
+const owm_resp_air_pollution_t &scenarioAir();
 
 // Draws the original dashboard, or its error screen, in the window already selected.
 // With changed = true it uses the data after the partial refresh, if there is one.

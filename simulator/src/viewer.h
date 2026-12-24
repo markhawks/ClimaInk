@@ -35,6 +35,11 @@ public:
   int screen() const { return currentScreen; }
   const std::vector<Screen> &screens() const { return screensOf(currentLayout); }
   const std::vector<std::string> &scenarios() const { return names; }
+  // Some scenarios have data only for the ClimaInk layout.
+  bool available(int index) const
+  {
+    return currentLayout == Layout::ClimaInk || !climaInkOnly[index];
+  }
   int scenario() const { return currentScenario; }
   const std::string &message() const { return text; }
   void setMessage(const std::string &message) { text = message; }
@@ -44,6 +49,7 @@ private:
 
   std::string directory;
   std::vector<std::string> names;
+  std::vector<bool> climaInkOnly;
   Scenario loaded;
   Uc8179::Image framebuffer;
   Uc8179 virtualPanel;

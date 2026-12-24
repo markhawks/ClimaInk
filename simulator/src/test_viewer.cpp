@@ -30,12 +30,19 @@ int main(int argc, char **argv)
   CHECK(viewer.screen() == 0 && viewer.image() == classic);
 
   // Every scenario can be shown, in any order, and always gives the same image.
-  for (size_t i = 0; i < viewer.scenarios().size(); ++i)
-  {
-    viewer.stepScenario(1);
-  }
+  int available = 0;
+  for (size_t i = 0; i < viewer.scenarios().size(); ++i) available += viewer.available(i);
+  CHECK(available > 10);
+  for (int i = 0; i < available; ++i) viewer.stepScenario(1);
   CHECK(viewer.scenarios()[viewer.scenario()] == "normal");
   CHECK(viewer.image() == classic);
+
+  // Scenarios only for ClimaInk are refused by Classic and left when returning to it.
+  CHECK(!viewer.selectScenario("mild"));
+  viewer.selectLayout(Layout::ClimaInk);
+  CHECK(viewer.selectScenario("mild") && viewer.image() != classic);
+  viewer.selectLayout(Layout::Classic);
+  CHECK(viewer.scenarios()[viewer.scenario()] == "normal" && viewer.image() == classic);
 
   // Cyclic navigation, different placeholders.
   viewer.selectLayout(Layout::ClimaInk);

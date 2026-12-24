@@ -42,7 +42,8 @@ From Visual Studio Code: *Terminal > Run Task > ClimaInk: Live Display Simulator
 | `F11` or `F`, `Esc` | Full screen, leave |
 | `Ctrl+Q` | Close |
 
-Classic is the original dashboard. The ClimaInk screens are placeholders for now.
+Classic is the original dashboard. ClimaInk has a provisional version of its Dashboard, and
+placeholders for the other three screens.
 
 `make test-live` tests the window with simulated events, without a screen.
 
@@ -50,7 +51,7 @@ Classic is the original dashboard. The ClimaInk screens are placeholders for now
 
 ```sh
 cd simulator
-make run SCENARIO=frost   # one scenario, image in out/
+make run SCENARIO=frost   # one Classic scenario and its ClimaInk version, in out/
 make test                 # all the scenarios
 make update               # replace the approved images
 ```
@@ -84,6 +85,11 @@ If an image is different, `out/diff/` shows the different pixels in black.
 | `forecast_unauthorized`, `forecast_timeout`, `air_unavailable` | Errors of the weather services |
 | `stale_forecast` | Forecast 8 hours old |
 | `misuse_lost_image`, `misuse_left_on` | Deliberate mistakes, which the simulator must report |
+| `mild`, `outdoor_old`, `outdoor_offline`, `on_battery`, `hardware_unknown`, `long_texts` | Only for ClimaInk: `layouts` in the file |
+
+Every scenario is also drawn with the ClimaInk Dashboard and compared with
+`expected/climaink/`, provisional images not approved yet. The optional `climaink` object contains the simulated values of hardware
+that does not exist yet. Another test checks that no text or icon overlaps or is shortened.
 
 `scenarios/make_weather.py` generates the weather data: invented values, a fixed date and no
 real location.
