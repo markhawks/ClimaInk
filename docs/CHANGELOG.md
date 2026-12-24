@@ -39,8 +39,9 @@ Based on upstream `lmarzen/esp32-weather-epd` at commit `c78ad15e`.
   humidity and pressure are `--` instead of -273°, 0% and 0 hPa. Wind, UV index, visibility,
   precipitation probability and pollutants still become 0 if they are missing.
 - Weather alerts no longer accumulate when the board does not enter deep sleep.
-- Research documents: [e-paper refresh](research/EPAPER.md) and
-  [display simulator](research/DISPLAY_SIMULATOR.md).
+- Research documents: [e-paper refresh](research/EPAPER.md),
+  [display simulator](research/DISPLAY_SIMULATOR.md) and
+  [weather providers](research/WEATHER_PROVIDERS.md).
 - Requirements and design for power profiles, Wi-Fi modes, button, presence-aware
   display and persistent settings, see [ARCHITECTURE.md](ARCHITECTURE.md). Not implemented.
 - Session start and end procedures in `CLAUDE.md`, and [HANDOFF.md](HANDOFF.md).

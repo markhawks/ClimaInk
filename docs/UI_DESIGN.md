@@ -182,8 +182,10 @@ EAQI limits, hourly concentrations in µg/m³. The worst pollutant decides the l
 **Source, 2026-12-24:** [AQI Hub](https://aqihub.info/indices/eu), which reports the current
 hourly method of the agency. The [official page](https://airindex.eea.europa.eu/AQI/index.html)
 was not reachable that day. A search extract of it confirmed all the PM2.5, PM10 and O3
-limits, but only the first and the last limit of NO2 and SO2. **Check the official table before
-using it in the firmware.** The "1/6" number is a ClimaInk notation for the level.
+limits, but only the first and the last limit of NO2 and SO2. A comparison with the
+index of Open-Meteo then confirmed all the limits except the last one of SO2, see
+[WEATHER_PROVIDERS.md](research/WEATHER_PROVIDERS.md#european-air-quality-index). **Check the
+official table before using it in the firmware.** The "1/6" number is a ClimaInk notation for the level.
 
 **Compatibility of the provider.** The
 [Air Pollution API](https://openweathermap.org/api/air-pollution) of OpenWeatherMap provides

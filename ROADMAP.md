@@ -68,7 +68,9 @@ OpenWeatherMap as the weather provider.
 - [ ] Wi-Fi configuration through a web portal. It opens by itself only if no valid
       configuration was ever saved, later only with the button.
       Credentials are stored in NVS, `secrets.h` remains as a development default
-- [ ] Evaluate Open-Meteo as an alternative to OpenWeatherMap
+- [x] Evaluate Open-Meteo as an alternative to OpenWeatherMap
+      ([analysis](docs/research/WEATHER_PROVIDERS.md))
+- [ ] Common `WeatherProvider` interface, then Open-Meteo as the default, if approved
 
 Development tool, to be authorized separately:
 
