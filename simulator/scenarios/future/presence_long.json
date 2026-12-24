@@ -133,8 +133,7 @@
     }
   ],
   "expect": [
-    "The clock changes every minute",
-    "Temperature and pressure add no refresh of their own",
-    "The limit of consecutive partial refreshes is respected"
+    "At most one update every 5 minutes, only with changed values",
+    "At most 5 partial refreshes in a row"
   ]
 }

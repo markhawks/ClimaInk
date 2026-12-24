@@ -8,6 +8,9 @@ The firmware renderer, fonts, icons, Adafruit GFX and GxEPD2 are the real ones, 
 without changes. Only the hardware is simulated: the UC8179 display controller receives
 the same bytes as the real one.
 
+A window to browse the screens is planned, not implemented:
+[LIVE_SIMULATOR.md](../docs/LIVE_SIMULATOR.md).
+
 ## Requirements
 
 `g++`, `make`, Python 3.11 or later, the `libpng` headers, and the libraries downloaded by

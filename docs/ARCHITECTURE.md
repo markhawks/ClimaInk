@@ -190,8 +190,9 @@ All settings are stored in NVS, which survives restarts, power loss and OTA upda
 
 ### Web interface in stages
 
-M2 includes a basic web interface: status, Wi-Fi, power profiles, maintenance, presence
-and refresh counters. M6 completes it with location, calibration, alerts, API and OTA.
+M2 includes a basic web interface: status, Wi-Fi, language, units, location, layout, power
+profiles, maintenance, presence and refresh counters. M6 completes it with calibration,
+alerts, API and OTA.
 
 ## Planned: presence-aware display
 
@@ -203,8 +204,7 @@ room. Everything else keeps working without presence.
 
 | Activity | With presence | Without presence |
 |---|---|---|
-| Clock on the display | Every minute | Suspended |
-| Temperature and pressure on the display | Every 5 minutes | Suspended |
+| Changed values on the display | At most every 5 minutes | Suspended |
 | Sensor acquisition, climate history | Active | Active |
 | Forecasts, alerts, Telegram | Active | Active |
 | Web server | Active | Active |
@@ -212,12 +212,14 @@ room. Everything else keeps working without presence.
 "Active" still follows the power profile and the Wi-Fi mode: presence never changes
 them.
 
+- There is no clock. The screen shows the date and time of the last update, see
+  [UI_DESIGN.md](UI_DESIGN.md).
 - Standby starts after 5 minutes without motion. The time is configurable.
 - New motion, the button or the gesture sensor reactivate the display.
 - The PIR can be disabled from the web interface.
 - Nothing is drawn if the content has not changed.
-- In power saving the sensors are read every 15 minutes, so temperature and pressure
-  change on the display at that rate.
+- In power saving the sensors are read every 15 minutes, so the display changes at most at
+  that rate.
 
 ### Data flow
 
@@ -257,29 +259,30 @@ protection. A general event framework is not needed.
 
 Required:
 
-1. With presence, the clock changes every minute. New temperature and pressure values
-   are drawn with the first clock update after they are measured, so they add no
-   refresh.
+1. With presence, the display is updated at most every 5 minutes, and only if a visible
+   value has changed. The time of the last update never causes a refresh by itself.
 2. If the content has not changed, there is no refresh.
 3. Complete and partial refreshes are counted.
 4. Reactivation respects the panel limits.
+5. One maintenance refresh every 24 hours, even without presence, subject to the
+   specifications of the delivered panel. It is the only exception to rule 2 and to the
+   standby.
 
 *Proposals:*
 
-5. **Complete refresh when standby starts.** It cleans the panel when probably nobody
-   is watching.
-6. **At most 10 partial refreshes in a row**, then a complete one, even with presence.
-7. **The standby screen does not show the clock**, which would soon be wrong. It shows
-   "Updated at HH:MM" instead.
-8. **One maintenance refresh every 24 hours**, even without presence. *Confirmed on
-   2026-12-24*, subject to the specifications of the delivered panel. It is the only
-   exception to rule 2 and to the standby.
-9. On reactivation, at least 60 seconds after the previous refresh. The button and the
-   gesture sensor are not delayed.
-10. A configurable daily limit. Once it is reached, the clock slows down to every
-    5 minutes and the web interface shows a warning.
-11. Button or gesture in standby: the first action only reactivates the display and
-    does not change the screen. The 3 and 10 second presses work as usual.
+6. **At most 5 partial refreshes in a row**, then a complete one. With continuous changes
+   it falls every 30 minutes, and respects the strictest vendor recommendation.
+7. **Complete refresh when standby starts**, if there were partial ones: it cleans the panel
+   when probably nobody is watching.
+8. On reactivation, refresh only if a visible value has changed. The button and the gesture
+   sensor change the screen without waiting.
+9. A daily warning limit of 548 refreshes, shown in the web interface. Normal use cannot
+   reach it: it reveals errors in the software or very frequent screen changes.
+10. Button or gesture in standby: the first action only reactivates the display and does not
+    change the screen. The 3 and 10 second presses work as usual.
+
+Navigation requests from the [Live Display Simulator](LIVE_SIMULATOR.md) to the future
+Developer firmware follow the same rules. No command can force a refresh.
 
 New alerts without presence go to Telegram. The display shows them when someone returns
 (*proposal*).
@@ -297,9 +300,8 @@ replaced.
 ### Dependency on the display driver
 
 The complete refresh needs a change to the GxEPD2 driver, postponed until the panel is
-identified. Until then rules 5 and 6 can only use the fast refresh, which Good Display
-counts like a partial one. **The per-minute clock must not be used continuously on the
-real panel before this is solved.** The simulator is not affected.
+identified. Until then rules 5, 6 and 7 can only use the fast refresh, which Good Display
+counts like a partial one.
 
 ### Limits of the PIR
 
@@ -309,8 +311,10 @@ real panel before this is solved.** The simulator is not affected.
   *Proposal:* consider someone present at startup and ignore the sensor for 60 seconds.
 - Heat, air currents, sunlight and radio interference can trigger it, see
   [HARDWARE.md](HARDWARE.md).
-- *Proposal:* if the PIR is disabled, the clock changes every 5 minutes. Updating every
-  minute all day would exhaust the rated panel life in about 1.9 years.
+- If the PIR is disabled, the display follows the same rules as with continuous presence: at
+  most 288 updates per day, acceptable for the panel.
+- Without the clock the PIR saves fewer refreshes than originally planned. It remains useful
+  to avoid updates that nobody sees.
 
 With Wi-Fi always on, the board stays awake and only the display is in standby. In deep
 sleep, possible in the other Wi-Fi modes, the PIR (high level, `ext1`) and the button
@@ -326,12 +330,9 @@ off, startup, midnight and daylight saving time.
 
 ### Still open
 
-1. Rules 5 and 6: when to run the complete refresh. To be decided with the answers of the
+1. Rules 6 and 7: when to run the complete refresh. To be confirmed with the answers of the
    [manufacturers](research/VENDOR_QUESTIONS.md) and the tests on the panel.
-2. Rule 7: what to show in standby.
-3. Clock interval with the PIR disabled. Proposed: 5 minutes.
-4. Rule 10: the daily limit. Proposed: 548 refreshes.
-5. Pause from 00:00 to 06:00 inherited from upstream. Proposed: remove it in M2.
+2. Pause from 00:00 to 06:00 inherited from upstream. Proposed: remove it in M2.
 
 ## Display refresh: known facts
 
@@ -345,8 +346,7 @@ The research is in [EPAPER.md](research/EPAPER.md).
   24 hours.
 - Waveshare warns that using partial refresh continuously, without periodic full
   refreshes, can degrade the display irreversibly.
-- A clock updated every minute all day would mean 1440 updates. With presence it is 60
-  per hour of activity.
+- Without the clock there are at most 12 updates per hour, 288 per day.
 
 To verify on hardware:
 
@@ -359,6 +359,5 @@ To verify on hardware:
 5. Written guidance from the manufacturers, see
    [VENDOR_QUESTIONS.md](research/VENDOR_QUESTIONS.md).
 
-The M1 runtime sleeps between updates and cannot run a clock every minute. If the
-hardware results are poor, the alternatives are updating the time every 5 or 10
-minutes, or showing only the time of the last update.
+If the results of partial refresh are poor, a complete refresh every 15 or 30 minutes remains
+possible.

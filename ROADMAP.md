@@ -38,24 +38,29 @@ OpenWeatherMap as the weather provider.
 ## M2 - Local weather station
 
 - [ ] Event-driven runtime for the indoor station
-- [ ] Clock and local sensor acquisition
+- [ ] Local sensor acquisition, time synchronization without a displayed clock
 - [ ] Outdoor ESP32 communication (ESP-NOW proposed)
 - [ ] Offline operation with cached data
 - [ ] Power profiles (USB, battery, power saving) with separate intervals
 - [ ] Wi-Fi modes for each profile: always on, periodic, disabled. Network and radio
       state are separate, for ESP-NOW
 - [ ] Multifunction button: next screen, maintenance mode, configuration portal
-- [ ] Presence-aware display with the HC-SR501: clock every minute with presence,
-      display standby after 5 minutes without motion
+- [ ] ClimaInk Dashboard as the default layout, original layout kept as Classic
+      ([design](docs/UI_DESIGN.md))
+- [ ] Language (British English by default, Italian), date format, units (metric by default, imperial) and
+      location selectable at runtime
+- [ ] Explicit indication of offline sensors and old data
+- [ ] Status indicators: power, battery, Wi-Fi, ESP-NOW link, outdoor battery
+- [ ] Presence-aware display with the HC-SR501: updates at most every 5 minutes with
+      presence, display standby after 5 minutes without motion
 - [ ] `PresenceManager` and `DisplayScheduler` modules, with acquisition, processing and
       rendering separated
 - [ ] Partial and complete refresh counters
 - [ ] Complete (slow) refresh: driver change postponed until the panel is identified.
-      Required before using the per-minute clock continuously
 - [ ] Maintenance mode, 15 minutes by default, and protection of web access
 - [ ] Persistent settings in NVS
-- [ ] Basic web interface: status, Wi-Fi, power profiles, maintenance, presence, refresh
-      counters
+- [ ] Basic web interface: status, Wi-Fi, language, units, location, layout, power profiles,
+      maintenance, presence, refresh counters
 - [ ] Automatic power saving below 20% of battery, and detection of power source, battery
       and charging state (hardware to be chosen)
 - [ ] Wi-Fi configuration through a web portal. It opens by itself only if no valid
@@ -68,10 +73,15 @@ Development tool, to be authorized separately:
 - [x] Linux display simulator with scenarios, approved images and CI job
       ([report](docs/research/DISPLAY_SIMULATOR.md))
 - [ ] Simulator: presence and battery events, together with their modules
+- [ ] Live Display Simulator, Standalone mode: SDL window with navigation, zoom, full
+      screen, virtual refresh and PNG export ([requirements](docs/LIVE_SIMULATOR.md))
+- [ ] Live Display Simulator on Windows and macOS
+- [ ] Hardware Live mode with a Developer firmware, after M1 and with `DisplayScheduler`
+- [ ] Graphic test mode, virtual display only
 
 ## M3 - Interactive interface
 
-- [ ] Multiple screens, also with the M2 button
+- [ ] Multiple screens, also with the M2 button: Weather Outlook first
 - [ ] Touchless gestures with the HC-SR04
 - [ ] Display refresh optimization
 - [ ] Gesture sensor also reactivates the display
@@ -81,18 +91,20 @@ Development tool, to be authorized separately:
 - [ ] Historical weather API evaluation
 - [ ] Comparison with five-year averages
 - [ ] Climate trend visualization
+- [ ] Climate Observatory screen
 
 ## M5 - Garden assistant
 
 - [ ] Frost detection and forecasts
 - [ ] Garden recommendations
+- [ ] Garden Monitor screen
 - [ ] Telegram notifications
 
 ## M6 - Administration
 
 Extends the basic web interface of M2 to the complete web administration.
 
-- [ ] Complete web interface: location, sensor calibration, display, alerts, API
+- [ ] Complete web interface: sensor calibration, display, alerts, API
 - [ ] Complete configuration from the web, using the M2 persistent settings
 - [ ] OTA updates (the partition table already has two app slots)
 

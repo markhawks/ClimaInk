@@ -22,6 +22,10 @@ Based on upstream `lmarzen/esp32-weather-epd` at commit `c78ad15e`.
   future scenarios for presence and battery, CI job on Ubuntu.
 - Central GPIO table in [HARDWARE.md](HARDWARE.md), and questions for the display
   [manufacturers](research/VENDOR_QUESTIONS.md).
+- User interface requirements in [UI_DESIGN.md](UI_DESIGN.md): layouts, four screens,
+  languages, units and location. Not implemented.
+- Requirements of the [Live Display Simulator](LIVE_SIMULATOR.md), an SDL window to browse
+  the screens. Not implemented.
 - Research documents: [e-paper refresh](research/EPAPER.md) and
   [display simulator](research/DISPLAY_SIMULATOR.md).
 - Requirements and design for power profiles, Wi-Fi modes, button, presence-aware
@@ -59,5 +63,5 @@ changes.
   [HARDWARE.md](HARDWARE.md)). The ClimaInk firmware has not run on it yet.
 - ESP32-S3 supports 2.4 GHz Wi-Fi only. This is a hardware limit.
 - The GPIO map, HAT revision and panel version are provisional.
-- Partial refresh must be evaluated on hardware. A clock updated every minute all day
-  would reach the rated panel life in about 1.9 years, see [EPAPER.md](research/EPAPER.md).
+- Partial refresh must be evaluated on hardware. The clock was removed from
+  the requirements to protect the panel, see [EPAPER.md](research/EPAPER.md).

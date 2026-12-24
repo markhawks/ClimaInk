@@ -19,6 +19,6 @@
   ],
   "expect": [
     "The motion has no effect",
-    "The clock interval with the PIR disabled is respected"
+    "At most one update every 5 minutes, as with continuous presence"
   ]
 }

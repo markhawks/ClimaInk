@@ -17,8 +17,8 @@
     }
   ],
   "expect": [
-    "The display is reactivated by the motion",
-    "The clock changes every minute until 10:05:20",
-    "No clock update after 10:05:20"
+    "The display is reactivated by the motion and updated if a visible value has changed",
+    "At most one more update before 10:05:20",
+    "No update after 10:05:20, except the complete refresh when standby starts"
   ]
 }

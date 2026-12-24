@@ -3,7 +3,12 @@
 Date: 2026-12-24. **Desk research only: the display has not been delivered and
 nothing here has been measured.**
 
-Question: can ClimaInk show an HH:MM clock updated every minute, 1440 updates per
+> **Decision of 2026-12-24, after this research: no clock.** The display shows the date and
+> time of the last update and changes at most every 5 minutes. The analysis of the clock is
+> kept because it explains the decision. The current values are in
+> [Updates without the clock](#updates-without-the-clock).
+
+Original question: can ClimaInk show an HH:MM clock updated every minute, 1440 updates per
 day, without damaging the panel?
 
 Each statement is marked:
@@ -18,9 +23,9 @@ Each statement is marked:
    [C].
 2. **Not advisable all day, every day.** The panel is rated for 1,000,000 updates
    or 5 years [C]. At 1440 updates per day the count is reached in about 1.9 years.
-3. **Presence makes a per-minute clock realistic.** The project now requires it only
-   while someone is in the room. With up to about 9 hours of presence per day the count
-   stays within the 5-year rating.
+3. **Without the clock the problem disappears.** At most 288 updates per day, every 5
+   minutes, respect the rated life, the 180 s interval and the strictest full refresh
+   recommendation.
 4. **The GxEPD2 "full" refresh is the fast one** [C]. The complete refresh that the
    vendors recommend for cleaning the panel is never run by the current firmware.
    This should be solved before using partial refresh regularly.
@@ -139,11 +144,34 @@ Experience from other projects:
   two days of use [C] [12].
 - **We found no reports covering months or years.** Long-term behavior is unknown.
 
-## Effect of the presence sensor
+## Updates without the clock
 
-Requirement of 2026-12-24: the clock changes every minute only with presence, and the
-display stops after 5 minutes without motion. See
+Current requirement: with presence, at most one update every 5 minutes and only if a visible
+value has changed. See [UI_DESIGN.md](../UI_DESIGN.md) and
 [ARCHITECTURE.md](../ARCHITECTURE.md).
+
+Worst case, every update changes something:
+
+| Active hours per day | Updates per day | 1,000,000 reached after |
+|---|---|---|
+| 8 | 96 | 28 years |
+| 16 | 192 | 14 years |
+| 24, or PIR disabled | 288 | 9.5 years |
+
+The 5-year limit is always reached first. Screen changes with the button or the gesture
+sensor are additional: 50 per day would not change the conclusion.
+
+| Vendor limit | Without the clock |
+|---|---|
+| 1,000,000 updates or 5 years | About 526,000 in 5 years in the worst case |
+| At least 180 s between updates | Respected at 300 s, except when changing screen by hand |
+| Full refresh after 5 partial ones | Possible: one every 30 minutes |
+| At least one refresh every 24 hours | Maintenance refresh, also without presence |
+
+## Per-minute clock with presence (superseded)
+
+Evaluated before the decision to remove the clock: a clock changing every minute only with
+presence, and a display that stops after 5 minutes without motion.
 
 Calculated with 60 updates per hour of display activity. Hours include the 5 minutes
 after the last motion.
@@ -182,23 +210,20 @@ partial one [C] [5].
 
 ## Alternatives
 
-These options, evaluated before the presence requirement, remain valid if the PIR is
-disabled or does not work well.
+Options evaluated for the clock.
 
 | Option | Advantages | Disadvantages |
 |---|---|---|
 | A. Clock every minute | Real clock | About 1.9 years of rated life, frequent flashes or more ghosting |
 | B. Every minute by day, slower at night | Real clock when it is seen | About 2.5 years or more |
-| **C. Every 5 minutes** | Within rated life and the 180 s interval | The time can be up to 5 minutes old |
-| D. No clock, only "updated at" | Minimum wear | Loses a project requirement |
+| C. Every 5 minutes | Within rated life and the 180 s interval | The time can be up to 5 minutes old |
+| **D. No clock, only "updated at"** | Minimum wear | No clock. **Chosen on 2026-12-24** |
 | E. Small separate display for the clock | The e-paper only shows weather | More hardware, GPIO and enclosure work |
 
 ## Recommendations
 
-1. **Clock every minute only with presence**, as required. With the PIR disabled, use
-   option C, every 5 minutes.
-2. **Complete refresh when standby starts and after at most 10 partial ones.** Reduce to
-   5 if the tests on the panel show visible ghosting.
+1. **No clock**, option D: decided by the project owner. Updates at most every 5 minutes.
+2. **Complete refresh after at most 5 partial ones and when standby starts.**
 3. **Provide a real complete refresh.** Postponed until the panel is identified, by
    decision of the project owner. Options:
    - a ClimaInk copy of the driver class with `useFastFullUpdate = false`: small, and
@@ -211,13 +236,12 @@ disabled or does not work well.
    avoids restoring the previous image after each sleep.
 6. **Do not use partial refresh if the panel is the older version** until it has been
    evaluated separately.
-7. **Count every refresh** and set a daily limit, 548 by default.
-8. **Ask the manufacturers in writing** before enabling a per-minute clock. The messages
+7. **Count every refresh** and warn above 548 per day.
+8. **Ask the manufacturers in writing.** The messages
    are ready in [VENDOR_QUESTIONS.md](VENDOR_QUESTIONS.md). Main points:
    - Does the 180 s interval apply to partial refresh on the current V2?
    - Do partial refreshes count toward the 1,000,000 updates?
-   - Is one partial refresh per minute acceptable for several hours a day, about 500
-     per day, and with how many full ones?
+   - Can the user change screen with less than 180 s between two refreshes?
 
 ## To verify on hardware
 
@@ -226,7 +250,7 @@ disabled or does not work well.
 3. Ghosting after 5, 10 and 30 partial refreshes, with photos taken in the same
    light. Series longer than 5 need the project owner's authorization.
 4. Difference between the fast and the complete refresh in removing ghosting.
-5. Ghosting after 10 partial refreshes, before adopting that limit.
+5. Ghosting after 5 partial refreshes, the proposed limit.
 6. `powerOff()` after each partial refresh, then a correct next partial refresh.
 
 ## Sources

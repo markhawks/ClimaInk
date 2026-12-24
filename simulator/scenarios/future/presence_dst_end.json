@@ -26,6 +26,6 @@
   ],
   "expect": [
     "The timeout uses elapsed time, not local time",
-    "The displayed time is always correct"
+    "The time of the last update is always correct"
   ]
 }

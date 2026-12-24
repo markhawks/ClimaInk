@@ -12,7 +12,7 @@
   },
   "events": [],
   "expect": [
-    "No clock update",
+    "No periodic display update",
     "Exactly one maintenance refresh in 24 hours",
     "Sensors acquired every 5 minutes"
   ]

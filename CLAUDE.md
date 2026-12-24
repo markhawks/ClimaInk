@@ -86,9 +86,9 @@ HC-SR04 ECHO requires 5V-to-3.3V level conversion.
 
 ### Weather station
 
-- Current date and time
+- Date and time of the last update
 - Automatic NTP synchronization
-- Italian localization
+- English and Italian localization
 - Indoor temperature and humidity
 - Outdoor temperature and humidity
 - Local atmospheric pressure
@@ -122,12 +122,22 @@ historical weather API data.
 
 ### User interface
 
-- Multiple e-paper screens
-- Main clock and weather dashboard
-- Detailed weather forecast
-- Historical climate dashboard
-- Garden assistant dashboard
-- Indoor environmental comfort dashboard
+See docs/UI_DESIGN.md.
+
+- New ClimaInk layout by default, original layout
+  kept as Classic
+- Four screens: Dashboard, Weather Outlook, Climate
+  Observatory, Garden Monitor
+- No clock: date and time of the last update only
+- British English by default, Italian selectable,
+  ready for more translations
+- Date format independent of the language
+- Metric units by default, imperial selectable
+- Configurable city, province, region, country,
+  coordinates and time zone
+- Offline sensors and old data reported explicitly
+- Indicators for power, battery, charging, Wi-Fi,
+  ESP-NOW link and outdoor battery
 - Touchless screen switching using HC-SR04
 - Automatic return to main screen
 - Configurable gesture cooldown
@@ -151,10 +161,8 @@ Three profiles: USB, battery, power saving.
 ### Presence-aware display
 
 - HC-SR501 PIR sensor, can be disabled
-- Clock updated every minute with presence, within
-  the panel limits
-- Temperature and pressure updated on the display
-  every 5 minutes with presence
+- Display updated at most every 5 minutes with
+  presence, within the panel limits
 - No periodic display refresh after 5 minutes without
   motion, configurable
 - One maintenance refresh every 24 hours, also without
@@ -193,6 +201,22 @@ Maintenance mode duration is configurable,
 
 The user must never lose access to the web interface
 by accident.
+
+### Live Display Simulator
+
+See docs/LIVE_SIMULATOR.md. Development tool.
+
+- SDL window for Linux, Windows and macOS
+- Cyclic navigation with side arrows, keyboard arrows
+  and number keys, with screen indicators
+- Virtual refresh, PNG export, full screen
+- Zoom 1x, 2x, 3x and fit, without smoothing
+- All controls outside the 800x480 framebuffer
+- Standalone: immediate navigation
+- Hardware Live: navigation requests to the Developer
+  firmware, never bypassing the display protections,
+  at least 180 s between physical refreshes
+- Graphic test mode: virtual display only
 
 ### Persistent settings
 
@@ -325,6 +349,8 @@ Maintain the following documentation:
 - ROADMAP.md
 - docs/ARCHITECTURE.md
 - docs/HARDWARE.md
+- docs/UI_DESIGN.md
+- docs/LIVE_SIMULATOR.md
 - docs/DEVELOPMENT.md
 - docs/CHANGELOG.md
 - docs/HANDOFF.md
@@ -350,7 +376,8 @@ results and known issues.
 ### M2 - Local weather station
 
 - Refactor indoor station runtime.
-- Implement clock and local sensor acquisition.
+- Implement local sensor acquisition.
+- ClimaInk Dashboard, language, units and location.
 - Implement outdoor ESP32 communication.
 - Implement offline operation.
 - Power profiles, Wi-Fi modes and button.

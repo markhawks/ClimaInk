@@ -31,8 +31,10 @@ original firmware was saved before the upload, see [BACKUP.md](BACKUP.md).
   macOS** at commit `54dde31a`, see [DEVELOPMENT.md](DEVELOPMENT.md).
 - Research on [e-paper refresh](research/EPAPER.md).
 - Linux display simulator: 14 scenarios pass, also with memory checks, see the
-  [report](research/DISPLAY_SIMULATOR.md). The CI job has not run on GitHub yet.
+  [report](research/DISPLAY_SIMULATOR.md). The CI job passed on GitHub.
 - Out-of-bounds writes in `drawOutlookGraph()` corrected.
+- Requirements of the new user interface in [UI_DESIGN.md](UI_DESIGN.md) and of the
+  [Live Display Simulator](LIVE_SIMULATOR.md). Not implemented.
 - Central GPIO table in [HARDWARE.md](HARDWARE.md).
 - Requirements for power profiles, Wi-Fi modes, button and NVS settings, documented in
   [ARCHITECTURE.md](ARCHITECTURE.md). Not implemented.
@@ -76,7 +78,9 @@ Hardware tests, details in [HARDWARE.md](HARDWARE.md):
 | Sensors every 5 minutes, 15 in power saving | Confirmed on 2026-12-24 |
 | Power saving manual or automatic below 20% | Confirmed on 2026-12-24 |
 | Portal automatic only without a valid configuration | A router failure must not open it |
-| Clock every minute only with presence (HC-SR501, 5 minutes) | Panel life |
+| No clock, updates at most every 5 minutes with presence (HC-SR501) | Panel life |
+| ClimaInk layout by default, original kept as Classic | New features without losing the original |
+| British English and metric by default, Italian and imperial selectable, also in Classic | See [UI_DESIGN.md](UI_DESIGN.md) |
 | Button on GPIO21 and PIR on GPIO8, subject to hardware test | Free pins, wake from deep sleep |
 | One maintenance refresh every 24 hours without presence | Required by the manufacturers, subject to the panel specifications |
 | Simulator with the real GxEPD2 driver | Also checks how the panel is used |
@@ -85,7 +89,7 @@ More in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Commits
 
-On `develop`. The commits up to `54dde31a` are on `origin`. `main` is unchanged:
+On `develop`. The commits up to `df94b26d` are on `origin`. `main` is unchanged:
 
 | Commit | Content |
 |---|---|
@@ -94,10 +98,10 @@ On `develop`. The commits up to `54dde31a` are on `origin`. `main` is unchanged:
 | `b5dd2634` | Session procedures, backup script, this file |
 | `e4638403` | Update of this file |
 | `54dde31a` | Python 3.13 in CI |
-| `936c0de1` | Simulator, research, M2 requirements (local) |
-| `27c0498c` | Fix in the outlook graph (local) |
-
-Later commits, including session 002, are local: they need authorization to be pushed.
+| `936c0de1` | Simulator, research, M2 requirements |
+| `27c0498c` | Fix in the outlook graph |
+| `df94b26d` | Simulator scenarios, tests and CI job |
+| Next one | User interface and Live Display Simulator requirements (local) |
 
 Use `git log origin/develop..develop` to list commits not pushed yet.
 
@@ -114,8 +118,7 @@ Use `git log origin/develop..develop` to list commits not pushed yet.
    API all work. To be solved in M2.
 7. The GxEPD2 "full" refresh is the fast one. The complete refresh recommended by the
    vendors is never run, see [EPAPER.md](research/EPAPER.md). The driver change is
-   postponed until the panel is identified. Before that, do not run the per-minute clock
-   continuously on the real panel.
+   postponed until the panel is identified.
 8. The HC-SR501 is compatible according to its datasheet, but its output must be measured
    before connecting it, see [HARDWARE.md](HARDWARE.md).
 
@@ -123,8 +126,8 @@ ESP32-S3 supports 2.4 GHz Wi-Fi only.
 
 ## Next activities, by priority
 
-1. Push `develop`, if authorized, and check the new simulator job in GitHub Actions.
-   Then decide whether to develop the presence modules in the simulator.
+1. Live Display Simulator, Standalone mode, then a draft of the Dashboard, if authorized.
+   Answer the "Decisions needed" in [UI_DESIGN.md](UI_DESIGN.md).
 2. Send the [questions](research/VENDOR_QUESTIONS.md) to Waveshare and Good Display.
 3. Confirm the points "Still open" in [ARCHITECTURE.md](ARCHITECTURE.md).
 4. Propose the `drawOutlookGraph()` correction to the upstream project, if authorized.

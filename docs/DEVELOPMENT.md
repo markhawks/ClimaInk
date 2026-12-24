@@ -91,8 +91,8 @@ RAM and flash usage matches the local builds. CI uses Python 3.13: version 3.9 i
 available on the current Ubuntu runner, and the first run failed for this reason.
 
 A second job, on Ubuntu only, runs the display simulator tests with memory checks and saves
-the images as the `simulator-images` artifact. It has been rehearsed locally in an Ubuntu
-24.04 container, but **it has not run on GitHub yet**.
+the images as the `simulator-images` artifact. It passed on GitHub at commit
+`df94b26d`.
 
 CI does not test the hardware.
 

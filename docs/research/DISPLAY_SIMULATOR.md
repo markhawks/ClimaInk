@@ -16,8 +16,8 @@ code, or **[H]** hypothesis, still to be verified.
 All 14 scenarios pass on Fedora with GCC 16, also with AddressSanitizer and
 UndefinedBehaviorSanitizer. The steps
 of the CI job were rehearsed in a clean Ubuntu 24.04 container with GCC 13: same images, all
-scenarios pass. With the `drawOutlookGraph()` defect restored on purpose, 8 scenarios fail,
-so the job would have found it. It has not run on GitHub yet.
+scenarios pass. The job then **passed on GitHub** at commit `df94b26d`. With the `drawOutlookGraph()` defect restored on purpose, 8 scenarios fail,
+so the job would have found it.
 
 The approved images are in [simulator/expected/](../../simulator/expected/).
 
@@ -104,8 +104,7 @@ scenario.
 - Only the commands used by this driver are simulated, and window refresh is not.
 - `long` has 64 bits instead of 32. No differences were seen in this scenario.
 - Tested only on Fedora. It needs the libraries downloaded by a PlatformIO build.
-- There is no clock and no presence management to simulate yet: they do not exist in the
-  firmware.
+- There is no presence management to simulate yet: it does not exist in the firmware.
 
 ### Recommended next steps
 
@@ -113,6 +112,9 @@ scenario.
 2. More scenarios when needed: heat, long texts, many alerts, low battery screen.
 3. `PresenceManager` and `DisplayScheduler` developed here first, with simulated time and
    events, then on the board.
+
+4. A window to browse the screens: requirements in
+   [LIVE_SIMULATOR.md](../LIVE_SIMULATOR.md).
 
 Each step needs authorization.
 
