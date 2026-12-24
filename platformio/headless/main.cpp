@@ -2,8 +2,8 @@
 // ClimaInk headless test: temporary bench program for a board without display and sensor.
 //
 // It replaces src/main.cpp only in the environment freenove_esp32s3_n16r8_headless. It
-// calls the network, parser, conversion and drawing functions of the firmware, in the same
-// order, but it prints the data on the serial port and never enters deep sleep.
+// downloads from Open-Meteo, compares OpenWeatherMap if it answers, and calls the drawing
+// functions of the firmware. It prints the data and never enters deep sleep.
 //
 // The firmware functions print the network name, the local address and the coordinates:
 // record the log with headless/monitor.py, which hides them.
@@ -11,27 +11,25 @@
 #include <Adafruit_BME280.h>
 #include <Preferences.h>
 #include <WiFi.h>
-#include <WiFiClientSecure.h>
 #include <Wire.h>
 #include <esp_heap_caps.h>
 #include <esp_ota_ops.h>
 #include <esp_sntp.h>
 #include "_locale.h"
-#include "aqi.h"
-#include "api_response.h"
-#include "cert.h"
 #include "client_utils.h"
 #include "config.h"
-#include "conversions.h"
 #include "display_utils.h"
 #include "renderer.h"
+#include "weather_json.h"
+#include "weather_providers.h"
 
 static constexpr uint32_t CYCLE_MS = 5 * 60 * 1000;
 static constexpr uint32_t MEMORY_MS = 30 * 1000;
 // Then only the memory is monitored: a forgotten board must not use the daily API calls.
 static constexpr int MAX_CYCLES = 12;
-// Saved in NVS, so it also limits repeated restarts. Each cycle makes one request to each of
-// the two services, three if the first ones fail: at most 60 a day of the 1000 free ones.
+// Saved in NVS, so it also limits repeated restarts. Each cycle makes two requests to
+// Open-Meteo, cost about 5, three times if they fail: at most 300 a day of the 10000 free
+// ones. OpenWeatherMap is called only in the first cycle after a start.
 static constexpr int MAX_DAILY_CYCLES = 20;
 
 // Self-signed certificate made for this test, its key was never saved. The weather service
@@ -50,11 +48,18 @@ AgNIADBFAiAnTGriTMgJpWifAIJWYafkafXtDJ+0MXQ9edwleptWtwIhAP3+E5r8
 -----END CERTIFICATE-----
 )CERT";
 
-static owm_resp_onecall_t forecast; // too large for the stack
-static owm_resp_air_pollution_t air;
+using namespace climaink;
+
+// Too large for the stack.
+static Forecast forecast, otherForecast;
+static AirData air, otherAir;
+static owm_resp_onecall_t drawn; // for the original drawing functions
+static owm_resp_air_pollution_t drawnAir;
+static OpenMeteo openMeteo;
+static OpenWeatherMap openWeatherMap;
 static int cycle = 0, passed = 0, failed = 0;
 static uint32_t lastCycle = 0, lastMemory = 0;
-static bool downloads = true; // false after a refused key: insisting is useless
+static bool downloads = true; // false after a refusal: insisting is useless
 
 static void result(bool ok, const char *name, const String &detail = "")
 {
@@ -84,77 +89,73 @@ static String clockText(int64_t time, const char *format)
   return text;
 }
 
-// The parser turns a missing value into 0: impossible for these quantities.
-static String celsius(float kelvin)
+static String shown(float value, const char *unit, int decimals = 0)
 {
-  return kelvin > 0 ? String(kelvin_to_celsius(kelvin), 1) + " C" : String("missing");
+  return std::isnan(value) ? String("missing") : String(value, decimals) + unit;
 }
 
-static String positive(int value, const char *unit)
+static void printForecast(const Forecast &f)
 {
-  return value > 0 ? String(value) + unit : String("missing");
-}
-
-static void printForecast()
-{
-  const owm_current_t &now = forecast.current;
-  Serial.println("--- PROVIDER DATA: OpenWeatherMap One Call, not measured here ---");
+  const Conditions &now = f.current;
+  const char *const name = providerName(f.source);
+  Serial.printf("--- PROVIDER DATA: %s, forecast model, not measured here ---\n", name);
   Serial.printf("[PROVIDER] now, %s: %s, feels like %s, humidity %s, pressure %s at sea level\n",
-                clockText(now.dt, "%d/%m %H:%M").c_str(), celsius(now.temp).c_str(),
-                celsius(now.feels_like).c_str(), positive(now.humidity, "%").c_str(),
-                positive(now.pressure, " hPa").c_str());
-  Serial.printf("[PROVIDER] wind %.0f km/h from %d deg, clouds %d%%, UV %.1f, visibility %d m, "
-                "rain %.1f mm/h, snow %.1f mm/h, %s\n",
-                meterspersecond_to_kilometersperhour(now.wind_speed), now.wind_deg, now.clouds,
-                now.uvi, now.visibility, now.rain_1h, now.snow_1h,
-                now.weather.description.c_str());
-  Serial.printf("[PROVIDER] sunrise %s, sunset %s\n", clockText(now.sunrise, "%H:%M").c_str(),
-                clockText(now.sunset, "%H:%M").c_str());
+                clockText(now.time, "%d/%m %H:%M").c_str(),
+                shown(now.temperature, " C", 1).c_str(), shown(now.feelsLike, " C", 1).c_str(),
+                shown(now.humidity, "%").c_str(), shown(now.pressure, " hPa", 1).c_str());
+  Serial.printf("[PROVIDER] wind %s from %s, gusts %s, clouds %s, UV %s, visibility %s, "
+                "rain %s, snow %s, %s\n",
+                shown(now.windSpeed * 3.6f, " km/h").c_str(),
+                shown(now.windDirection, " deg").c_str(),
+                shown(now.windGust * 3.6f, " km/h").c_str(), shown(now.clouds, "%").c_str(),
+                shown(now.uvIndex, "", 1).c_str(), shown(now.visibility, " m").c_str(),
+                shown(now.rain, " mm", 1).c_str(), shown(now.snowWater, " mm", 1).c_str(),
+                conditionName(now.condition));
+  Serial.printf("[PROVIDER] %d hours, %d days. Sunrise %s, sunset %s\n", f.hourCount,
+                f.dayCount, clockText(f.days[0].sunrise, "%H:%M").c_str(),
+                clockText(f.days[0].sunset, "%H:%M").c_str());
   for (int i = 0; i < 12; ++i)
   {
-    const owm_hourly_t &h = forecast.hourly[i];
-    Serial.printf("[PROVIDER] hour %s: %s, humidity %s, precipitation %.0f%%, "
-                  "rain %.1f mm, snow %.1f mm, %s\n",
-                  clockText(h.dt, "%d/%m %H:%M").c_str(), celsius(h.temp).c_str(),
-                  positive(h.humidity, "%").c_str(), h.pop * 100, h.rain_1h, h.snow_1h,
-                  h.weather.description.c_str());
+    const Conditions &h = f.hours[i];
+    Serial.printf("[PROVIDER] hour %s: %s, humidity %s, precipitation %s, %s, %s\n",
+                  clockText(h.time, "%d/%m %H:%M").c_str(),
+                  shown(h.temperature, " C", 1).c_str(), shown(h.humidity, "%").c_str(),
+                  shown(h.precipitationProbability, "%").c_str(),
+                  shown(h.rain + h.snowWater, " mm", 1).c_str(), conditionName(h.condition));
   }
   for (int i = 0; i < 5; ++i)
   {
-    const owm_daily_t &d = forecast.daily[i];
-    Serial.printf("[PROVIDER] day %s: max %s, min %s, precipitation %.0f%%, rain %.1f mm, "
-                  "snow %.1f mm, %s\n",
-                  clockText(d.dt, "%d/%m").c_str(), celsius(d.temp.max).c_str(),
-                  celsius(d.temp.min).c_str(), d.pop * 100, d.rain, d.snow,
-                  d.weather.description.c_str());
+    const Day &d = f.days[i];
+    Serial.printf("[PROVIDER] day %s: max %s, min %s, precipitation %s, %s, %s\n",
+                  clockText(d.time, "%d/%m").c_str(), shown(d.maximum, " C", 1).c_str(),
+                  shown(d.minimum, " C", 1).c_str(),
+                  shown(d.precipitationProbability, "%").c_str(),
+                  shown(d.rain + d.snowWater, " mm", 1).c_str(), conditionName(d.condition));
   }
-  Serial.printf("[PROVIDER] official alerts: %u\n", forecast.alerts.size());
-  for (const owm_alerts_t &alert : forecast.alerts)
-    Serial.printf("[PROVIDER] alert: %s\n", alert.event.c_str());
 }
 
-static void printAir()
+static void printAir(const AirData &a)
 {
-  int hours = 0, last = 0;
-  for (int i = 0; i < OWM_NUM_AIR_POLLUTION; ++i)
-  {
-    if (air.dt[i] <= 0) continue;
-    ++hours;
-    if (air.dt[i] >= air.dt[last]) last = i;
-  }
-  const owm_components_t &c = air.components;
-  Serial.println("--- PROVIDER DATA: OpenWeatherMap Air Pollution, model values ---");
-  Serial.printf("[PROVIDER] %d hours of %d, last %s, position %d\n", hours,
-                OWM_NUM_AIR_POLLUTION, clockText(air.dt[last], "%d/%m %H:%M").c_str(), last);
-  Serial.printf("[PROVIDER] ug/m3: PM2.5 %.1f, PM10 %.1f, NO2 %.1f, O3 %.1f, SO2 %.1f, CO %.1f, "
-                "NO %.2f, NH3 %.2f\n",
-                c.pm2_5[last], c.pm10[last], c.no2[last], c.o3[last], c.so2[last], c.co[last],
-                c.no[last], c.nh3[last]);
-  Serial.printf("[PROVIDER] OpenWeatherMap index %d of 5; CAQI of the firmware library %d. "
-                "Neither is the EAQI\n",
-                air.main_aqi[last],
-                calc_aqi(EUROPEAN_UNION_CAQI, c.co, c.nh3, c.no, c.no2, c.o3, NULL, c.so2,
-                         c.pm10, c.pm2_5));
+  const AirHour &h = a.hours[a.hourCount - 1];
+  Serial.printf("--- PROVIDER DATA: %s, air quality model ---\n", providerName(a.source));
+  Serial.printf("[PROVIDER] %d hours, last %s, ug/m3: PM2.5 %s, PM10 %s, NO2 %s, O3 %s, "
+                "SO2 %s, CO %s\n",
+                a.hourCount, clockText(h.time, "%d/%m %H:%M").c_str(),
+                shown(h.pm2_5, "", 1).c_str(), shown(h.pm10, "", 1).c_str(),
+                shown(h.no2, "", 1).c_str(), shown(h.o3, "", 1).c_str(),
+                shown(h.so2, "", 1).c_str(), shown(h.co, "", 1).c_str());
+}
+
+// One line for headless/import.py: the simulator draws the data downloaded by the board.
+static void exportData(Forecast &f, AirData &a)
+{
+  JsonDocument doc;
+  doc["rssi"] = WiFi.RSSI();
+  toJson(f, doc["forecast"].to<JsonObject>());
+  if (a.hourCount) toJson(a, doc["air"].to<JsonObject>());
+  Serial.print("[DATA] ");
+  serializeJson(doc, Serial);
+  Serial.println();
 }
 
 static void printLocalSensor()
@@ -193,25 +194,46 @@ static bool downloadAllowed()
   return allowed;
 }
 
-static bool refused(int status) { return status == 401 || status == 403 || status == 429; }
-
-static void download(int &first, int &second)
+static bool report(FetchStatus status, const char *name)
 {
-  WiFiClientSecure client;
-  client.setCACert(cert_Sectigo_Public_Server_Authentication_Root_R46);
-  uint32_t start = millis();
-  first = getOWMonecall(client, forecast);
-  result(first == HTTP_CODE_OK, "HTTPS One Call 3.0",
-         String(first) + " in " + (millis() - start) + " ms");
-  start = millis();
-  second = getOWMairpollution(client, air);
-  result(second == HTTP_CODE_OK, "HTTPS Air Pollution",
-         String(second) + " in " + (millis() - start) + " ms");
-  if (refused(first) || refused(second))
+  const DownloadReport &r = openMeteo.report;
+  result(status == FetchStatus::Ok, name,
+         String(statusName(status)) + ", HTTP " + r.httpStatus + ", " + r.bytes + " bytes in " +
+             r.milliseconds + " ms, attempts " + r.attempts + ", cost " +
+             (r.cost.length() ? r.cost : String("not declared")));
+  return status == FetchStatus::Ok;
+}
+
+static void download()
+{
+  const FetchStatus first = openMeteo.fetchForecast(forecast);
+  const bool newForecast = report(first, "Open-Meteo forecast");
+  printMemory();
+  const FetchStatus second = openMeteo.fetchAir(air);
+  if (report(second, "Open-Meteo air quality")) printAir(air);
+  if (newForecast)
+  {
+    printForecast(forecast);
+    exportData(forecast, air);
+  }
+  if (first == FetchStatus::LimitReached || second == FetchStatus::LimitReached)
   {
     downloads = false;
-    Serial.println("[API] key refused or limit reached: no more downloads until a restart");
+    Serial.println("[API] limit reached: no more downloads until a restart");
   }
+}
+
+// Once for each start: One Call 3.0 can still be without a subscription. Not a failure.
+static void compareOpenWeatherMap()
+{
+  const FetchStatus second = openWeatherMap.fetchAir(otherAir);
+  Serial.printf("[COMPARE] OpenWeatherMap air quality: %s\n", statusName(second));
+  if (second == FetchStatus::Ok) printAir(otherAir);
+  const FetchStatus first = openWeatherMap.fetchForecast(otherForecast);
+  Serial.printf("[COMPARE] OpenWeatherMap forecast: %s\n", statusName(first));
+  if (first != FetchStatus::Ok) return;
+  printForecast(otherForecast);
+  exportData(otherForecast, otherAir);
 }
 
 // Same order as the firmware: Wi-Fi, time, forecast, air quality, Wi-Fi off, sensor.
@@ -233,19 +255,22 @@ static void runCycle()
     const bool time = waitForSNTPSync(&now);
     result(time, "NTP and local time", String(millis() - start) + " ms");
 
-    int first = 0, second = 0;
-    if (time && downloadAllowed()) download(first, second);
+    if (time && downloadAllowed())
+    {
+      download();
+      if (cycle == 1) compareOpenWeatherMap();
+    }
     else Serial.println("[API] no download in this cycle");
-    if (first == HTTP_CODE_OK) printForecast();
-    if (second == HTTP_CODE_OK) printAir();
     if (cycle == 1)
     {
-      // Certificate check: with the wrong authority there must be no answer at all.
-      WiFiClientSecure wrong;
-      wrong.setCACert(WRONG_CA);
+      // With the wrong authority there must be no answer, and the old data must stay.
       Serial.println("Expected errors: wrong certificate authority");
-      const int status = getOWMairpollution(wrong, air);
-      result(status < 0, "Wrong certificate refused", String(status));
+      const int64_t before = air.received;
+      OpenMeteo wrong(WRONG_CA);
+      const FetchStatus status = wrong.fetchAir(air);
+      result(status == FetchStatus::NoNetwork && wrong.report.httpStatus < 0 &&
+                 air.received == before,
+             "Wrong certificate refused, old data kept", statusName(status));
     }
   }
   killWiFi();
@@ -257,10 +282,10 @@ static void runCycle()
 static void runFaults()
 {
   Serial.println("\n===== Error handling =====");
-  WiFiClientSecure client;
-  client.setCACert(cert_Sectigo_Public_Server_Authentication_Root_R46);
-  const int offline = getOWMonecall(client, forecast);
-  result(offline <= -512, "Download without Wi-Fi", String(offline));
+  const int64_t before = forecast.received;
+  const FetchStatus offline = openMeteo.fetchForecast(forecast);
+  result(offline == FetchStatus::NoNetwork && forecast.received == before,
+         "Download without Wi-Fi, old data kept", statusName(offline));
 
   const char *const saved = WIFI_SSID;
   WIFI_SSID = "climaink-missing-network";
@@ -273,8 +298,10 @@ static void runFaults()
          "Missing network", String(millis() - start) + " ms, " + getWifiStatusPhrase(status));
 
   // Missing display, worst case: BUSY always active. Real data, original drawing code.
-  if (forecast.current.dt)
+  if (forecast.received)
   {
+    toOneCall(forecast, drawn);
+    toAirPollution(air, drawnAir);
     Serial.println("Display functions without a display: up to one minute");
     const uint32_t display_start = millis();
     initDisplay();
@@ -289,11 +316,11 @@ static void runFaults()
     do
     {
       const uint32_t page = millis();
-      drawCurrentConditions(forecast.current, forecast.daily[0], air, NAN, NAN);
-      drawOutlookGraph(forecast.hourly, forecast.daily, now);
-      drawForecast(forecast.daily, now);
+      drawCurrentConditions(drawn.current, drawn.daily[0], drawnAir, NAN, NAN);
+      drawOutlookGraph(drawn.hourly, drawn.daily, now);
+      drawForecast(drawn.daily, now);
       drawLocationDate(CITY_STRING, date);
-      drawAlerts(forecast.alerts, CITY_STRING, date);
+      drawAlerts(drawn.alerts, CITY_STRING, date);
       drawStatusBar("BME", refreshed, -60, UINT32_MAX);
       drawing += millis() - page;
       again = display.nextPage();
